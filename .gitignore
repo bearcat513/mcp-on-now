@@ -1,0 +1,12 @@
+.DS_Store
+.now/
+dist/
+node_modules/
+target/
+*.tsbuildinfo
+.jest_cache
+.env
+.env.*
+.claude/settings.local.json
+coverage/
+*.log

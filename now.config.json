@@ -1,0 +1,6 @@
+{
+    "scope": "x_1040823_mcp_now",
+    "scopeId": "114f5658d5f345d2b62ea6ffc2d43686",
+    "name": "mcp-on-now",
+    "tsconfigPath": "./src/server/tsconfig.json"
+}
