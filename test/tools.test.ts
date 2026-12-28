@@ -571,6 +571,21 @@ describe("sn_add_comment / sn_add_work_note", () => {
     expect(calls.at(-1)!.body).toEqual({ comments: "We're on it" });
   });
 
+  test("posts scrum task work notes as HTML in [code], other tables' as written", async () => {
+    const { call, calls } = await connect(
+      {
+        ...metadataRoutes,
+        [`PATCH /api/now/table/rm_scrum_task/${SYS_ID}`]: { sys_id: SYS_ID, number: "STSK1" },
+        [`PATCH /api/now/table/incident/${SYS_ID}`]: { sys_id: SYS_ID, number: "INC1" },
+      },
+      env,
+    );
+    await call("sn_add_work_note", { table: "rm_scrum_task", sys_id: SYS_ID, text: "Done:\n- BR <x>" });
+    expect(calls.at(-1)!.body).toEqual({ work_notes: "[code]<p>Done:</p><ul><li>BR &lt;x&gt;</li></ul>[/code]" });
+    await call("sn_add_work_note", { table: "incident", sys_id: SYS_ID, text: "Done:\n- BR <x>" });
+    expect(calls.at(-1)!.body).toEqual({ work_notes: "Done:\n- BR <x>" });
+  });
+
   test("only works on task tables", async () => {
     const { call, calls } = await connect(metadataRoutes, env);
     const res = await call("sn_add_work_note", { table: "sys_user", sys_id: SYS_ID, text: "x" });

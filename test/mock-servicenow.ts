@@ -113,6 +113,8 @@ export const dbObjects: Record<string, { name: string; label: string; 'super_cla
     task: { name: 'task', label: 'Task', 'super_class.name': '' },
     incident: { name: 'incident', label: 'Incident', 'super_class.name': 'task' },
     problem: { name: 'problem', label: 'Problem', 'super_class.name': 'task' },
+    planned_task: { name: 'planned_task', label: 'Planned Task', 'super_class.name': 'task' },
+    rm_scrum_task: { name: 'rm_scrum_task', label: 'Scrum Task', 'super_class.name': 'planned_task' },
     cmdb_ci_server: { name: 'cmdb_ci_server', label: 'Server', 'super_class.name': 'cmdb_ci' },
     cmdb_ci: { name: 'cmdb_ci', label: 'Configuration Item', 'super_class.name': '' },
     sys_user: { name: 'sys_user', label: 'User', 'super_class.name': '' },

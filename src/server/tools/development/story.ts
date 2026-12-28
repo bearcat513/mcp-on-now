@@ -2,9 +2,9 @@ import { inputError } from '../../errors.ts'
 import { display, raw, recordNumber, sysId, truncateValues } from '../../helpers.ts'
 import type { RegisterTool, ToolContext } from '../../mcp/registry.ts'
 import { arr, bool, num, obj, oneOf, str as strSchema, withOpts, type JsonSchema } from '../../schema.ts'
+import { codeBlock, escapeHtml, inlineHtml, textToHtml } from '../../work-notes.ts'
 import { READ } from '../shared.ts'
 import {
-    attributed,
     callerLabel,
     choiceValue,
     currentUser,
@@ -18,6 +18,7 @@ import {
     UPDATE_SET_TABLE,
     UPDATE_XML_TABLE,
     utf8Length,
+    workNote,
     type Row,
 } from './shared.ts'
 
@@ -211,7 +212,9 @@ export const registerDevUpdateScrumTask: RegisterTool = (ctx) => {
                 'Track progress on a scrum task: move its state (set work_in_progress when starting, complete when done), update ' +
                 'remaining hours and add a work note describing what was built (artifact names, update set). Identify it by number or sys_id. ' +
                 "Pass a story number (STRY…) instead to add a work note to the story itself (e.g. descoped items, decisions, hand-over); " +
-                "the story's requirements are never changed. Work notes are signed with the requesting user.",
+                "the story's requirements are never changed. Write work_note as plain text: blank lines separate paragraphs, '- ' lines " +
+                "make bullets, '1. ' lines numbered items, `backticks` code and **double asterisks** bold. It is posted as HTML in " +
+                '[code]…[/code] so it reads well in the activity stream, and signed with the requesting user.',
             inputSchema: obj({
                 number: withOpts(recordNumber, { description: 'Scrum task number, e.g. STSK0010001, or a story number for a story work note' }),
                 sys_id: sysId,
@@ -236,7 +239,7 @@ export const registerDevUpdateScrumTask: RegisterTool = (ctx) => {
                 }
                 const s = resolveStory(ctx, { story: number })
                 call.audit({ sys_id: s.sys_id, fields: ['work_notes'] })
-                sn(`/api/now/table/${STORY_TABLE}/${s.sys_id}`, { method: 'PATCH', body: { work_notes: attributed(ctx, work_note) }, params: { sysparm_fields: 'sys_id' } })
+                sn(`/api/now/table/${STORY_TABLE}/${s.sys_id}`, { method: 'PATCH', body: { work_notes: workNote(ctx, textToHtml(work_note)) }, params: { sysparm_fields: 'sys_id' } })
                 return { story: s.number, work_note_added: true }
             }
             const rows: Row[] = sn(`/api/now/table/${SCRUM_TASK_TABLE}`, {
@@ -249,7 +252,7 @@ export const registerDevUpdateScrumTask: RegisterTool = (ctx) => {
                 ...(state && { state: taskState(ctx, state) }),
                 ...(remaining_hours !== undefined && { remaining_hours }),
                 ...(state === 'complete' && remaining_hours === undefined && { remaining_hours: 0 }),
-                ...(work_note && { work_notes: attributed(ctx, work_note) }),
+                ...(work_note && { work_notes: workNote(ctx, textToHtml(work_note)) }),
             }
             call.audit({ sys_id: id, fields: Object.keys(body) })
             const rec = sn<Row>(`/api/now/table/${SCRUM_TASK_TABLE}/${id}`, {
@@ -286,7 +289,7 @@ export interface TestPlan {
     rollback_notes?: string
 }
 
-/** Formats a test plan as plain text for work notes and task descriptions (both are plain-text fields). */
+/** Formats a test plan as plain text for the testing task description (a plain-text field) and the tool result. */
 export function formatTestPlan(story: { number: string; short_description: string }, plan: TestPlan, updateSets: string[], requestedBy = ''): string {
     const section = (heading: string, body: string | undefined) => (body ? `${heading}\n${body}\n` : '')
     const steps = (list: TestPlan['steps']) => list.map((s, i) => `${i + 1}. ${s.action}\n   Expected: ${s.expected}`).join('\n')
@@ -306,6 +309,30 @@ export function formatTestPlan(story: { number: string; short_description: strin
     ]
         .filter((l) => l !== '')
         .join('\n')
+}
+
+/** Formats a test plan as HTML for the story work note (wrapped in [code] by the caller). */
+export function formatTestPlanHtml(story: { number: string; short_description: string }, plan: TestPlan, updateSets: string[], requestedBy = ''): string {
+    const section = (heading: string, body: string | undefined) => (body ? `<h4>${escapeHtml(heading)}</h4>${body}` : '')
+    const list = (items: readonly string[] | undefined) => (items?.length ? `<ol>${items.map((i) => `<li>${inlineHtml(i)}</li>`).join('')}</ol>` : undefined)
+    const steps = (items: TestPlan['steps'] | undefined) =>
+        items?.length
+            ? `<ol>${items.map((s) => `<li>${inlineHtml(s.action)}<br><em>Expected:</em> ${inlineHtml(s.expected)}</li>`).join('')}</ol>`
+            : undefined
+    return [
+        `<h3>Manual test plan: ${inlineHtml(plan.title)}</h3>`,
+        `<p><strong>Story:</strong> ${escapeHtml(story.number)} - ${escapeHtml(story.short_description)}`,
+        requestedBy ? `<br><strong>Requested by:</strong> ${escapeHtml(requestedBy)}` : '',
+        '</p>',
+        section('Acceptance criteria covered', list(plan.acceptance_criteria)),
+        section('Preconditions', list(plan.preconditions)),
+        section('Test data', list(plan.test_data)),
+        section('Steps', steps(plan.steps)),
+        section('Negative / edge cases', steps(plan.negative_steps)),
+        section('Update sets under test', list(updateSets)),
+        section('Rollback / cleanup', plan.rollback_notes ? textToHtml(plan.rollback_notes) : undefined),
+        '<p><strong>Record PASS/FAIL for each step.</strong> A FAIL should note the actual result and a screenshot.</p>',
+    ].join('')
 }
 
 type TestStepsArgs = TestPlan & {
@@ -388,7 +415,7 @@ export const registerDevRecordTestSteps: RegisterTool = (ctx) => {
                 call.audit({ sys_id: s.sys_id, fields: ['work_notes'] })
                 sn(`/api/now/table/${STORY_TABLE}/${s.sys_id}`, {
                     method: 'PATCH',
-                    body: { work_notes: text },
+                    body: { work_notes: codeBlock(formatTestPlanHtml(s, args, updateSets, callerLabel(ctx))) },
                     params: { sysparm_fields: 'sys_id' },
                 })
                 saved.story_work_note = true
@@ -576,7 +603,7 @@ export const registerDevAttachRunLog: RegisterTool = (ctx) => {
             if (args.add_work_note) {
                 sn(`/api/now/table/${STORY_TABLE}/${s.sys_id}`, {
                     method: 'PATCH',
-                    body: { work_notes: attributed(ctx, `Agent run log attached: ${fileName}\n\n${args.summary}`) },
+                    body: { work_notes: workNote(ctx, `<p><strong>Agent run log attached:</strong> <code>${escapeHtml(fileName)}</code></p>${textToHtml(args.summary)}`) },
                     params: { sysparm_fields: 'sys_id' },
                 })
             }

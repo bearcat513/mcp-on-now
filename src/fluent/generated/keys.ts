@@ -213,6 +213,10 @@ declare global {
                         table: 'sys_module'
                         id: '4851d9e2b7bb47ea8a2b70036874ed81'
                     }
+                    'src_server_work-notes_ts': {
+                        table: 'sys_module'
+                        id: '39ee138b7c374a11a3ee5c373f9e3cff'
+                    }
                     'target-create-acl': {
                         table: 'sys_security_acl'
                         id: '1e11b2683fa5499090d3bc587e96047a'

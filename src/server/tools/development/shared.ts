@@ -15,6 +15,7 @@ import { inputError } from '../../errors.ts'
 import { display, raw, recordNumber, sysId } from '../../helpers.ts'
 import type { ToolContext } from '../../mcp/registry.ts'
 import { str as strSchema, withOpts } from '../../schema.ts'
+import { codeBlock, escapeHtml } from '../../work-notes.ts'
 
 export const STORY_TABLE = 'rm_story'
 export const SCRUM_TASK_TABLE = 'rm_scrum_task'
@@ -156,10 +157,13 @@ export function callerLabel(ctx: Pick<ToolContext, 'caller'>): string {
 /** The line that marks update set descriptions with the caller. */
 export const REQUESTED_BY = 'Requested by: '
 
-/** Appends "[via MCP for Jane Doe (jdoe)]" to a work note, so the shared agent account's notes keep their author. */
-export function attributed(ctx: Pick<ToolContext, 'caller'>, text: string): string {
+/**
+ * A story or scrum task work note: the HTML body, signed "via MCP for Jane Doe (jdoe)" so the shared agent account's notes
+ * keep their author, wrapped in [code]…[/code] so the activity stream renders it as HTML.
+ */
+export function workNote(ctx: Pick<ToolContext, 'caller'>, html: string): string {
     const who = callerLabel(ctx)
-    return who ? `${text}\n\n[via MCP for ${who}]` : text
+    return codeBlock(who ? `${html}<p><em>via MCP for ${escapeHtml(who)}</em></p>` : html)
 }
 
 // ---------------------------------------------------------------------------

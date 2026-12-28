@@ -2,6 +2,7 @@ import { inputError, isServiceNowError } from '../../errors.ts'
 import { recordNumber, sysId, tableName, truncateValues } from '../../helpers.ts'
 import type { RegisterTool, ToolContext } from '../../mcp/registry.ts'
 import { int, obj, oneOf, str, withOpts } from '../../schema.ts'
+import { htmlWorkNote, usesHtmlWorkNotes } from '../../work-notes.ts'
 import { READ, resolveTarget } from '../shared.ts'
 
 const ELEMENTS = { comments: 'comment', work_notes: 'work_note' } as const
@@ -85,7 +86,8 @@ function registerAdd(ctx: ToolContext, name: string, element: Element, title: st
         },
         ({ table, sys_id, number, text }: Target & { text: string }, call) => {
             const rec = resolveTarget(ctx, { table, sys_id, number })
-            if (!meta.hierarchy(rec.table).includes('task')) {
+            const hierarchy = meta.hierarchy(rec.table)
+            if (!hierarchy.includes('task')) {
                 throw inputError(`${rec.table} is not a task table, so it has no ${element}.`)
             }
             if (policy.isFieldDenied(rec.table, element)) {
@@ -94,7 +96,8 @@ function registerAdd(ctx: ToolContext, name: string, element: Element, title: st
             call.audit({ sys_id: rec.sys_id, fields: [element] })
             const updated = sn<Record<string, string>>(`/api/now/table/${rec.table}/${rec.sys_id}`, {
                 method: 'PATCH',
-                body: { [element]: text },
+                // Story and scrum task work notes are posted as HTML in [code]…[/code], like the dev toolkit's.
+                body: { [element]: element === 'work_notes' && usesHtmlWorkNotes(hierarchy) ? htmlWorkNote(text) : text },
                 params: { sysparm_fields: 'sys_id,number' },
             })
             return { table: rec.table, sys_id: rec.sys_id, number: updated?.number ?? rec.number, added: ELEMENTS[element] }
@@ -119,5 +122,6 @@ export const registerAddWorkNote: RegisterTool = (ctx) =>
         'work_notes',
         'Add a work note',
         'Add an internal work note (not visible to the caller) to a task record. Show the user the exact text and get their ' +
-            'confirmation before calling.',
+            'confirmation before calling. On stories (rm_story) and scrum tasks (rm_scrum_task) the plain text is posted as HTML in ' +
+            "[code]…[/code]: blank lines separate paragraphs, '- ' lines make bullets, '1. ' lines numbered items.",
     )

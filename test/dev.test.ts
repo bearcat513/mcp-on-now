@@ -4,7 +4,7 @@ import type { ProfileName } from '../src/server/profiles.ts'
 import { PROFILES } from '../src/server/profiles.ts'
 import { checkBase64 } from '../src/server/tools/development/artifacts.ts'
 import { utf8Length } from '../src/server/tools/development/shared.ts'
-import { formatRunLog, formatTestPlan } from '../src/server/tools/development/story.ts'
+import { formatRunLog, formatTestPlan, formatTestPlanHtml } from '../src/server/tools/development/story.ts'
 import type { Caller } from '../src/server/types.ts'
 import { connect as connectMock, dbObjects, dictionary, metadataRoutes, type Handler, type RecordedCall } from './mock-servicenow.ts'
 
@@ -24,7 +24,7 @@ const US_PARENT = '55555555555555555555555555555555'
 const US_GLOBAL = '66666666666666666666666666666666'
 
 const JANE: Caller = { user_name: 'jane.dev', name: 'Jane Dev' }
-const SIGNED = '\n\n[via MCP for Jane Dev (jane.dev)]'
+const SIGNED = '<p><em>via MCP for Jane Dev (jane.dev)</em></p>'
 
 /** Reference fields, for dot-walking in queries and sysparm_fields. */
 const REFS: Record<string, string> = { update_set: 'sys_update_set', application: 'sys_scope', parent: 'sys_update_set', sys_scope: 'sys_scope' }
@@ -344,7 +344,7 @@ describe('scrum tasks', () => {
         const t = db.rm_scrum_task![0]!
         expect(t.state).toBe('3')
         expect(t.remaining_hours).toBe('0')
-        expect(t.work_notes).toBe(`Built BR 'Assign onboarding task'${SIGNED}`)
+        expect(t.work_notes).toBe(`[code]<p>Built BR 'Assign onboarding task'</p>${SIGNED}[/code]`)
     })
 })
 
@@ -496,15 +496,28 @@ describe('story work notes', () => {
         const res = call('sn_dev_update_scrum_task', { number: 'STRY0010001', work_note: 'Logo descoped.' })
         expect(res.json).toEqual({ story: 'STRY0010001', work_note_added: true })
         const patch = calls.find((c) => c.method === 'PATCH' && c.path.endsWith(STORY))
-        expect(patch!.body).toEqual({ work_notes: `Logo descoped.${SIGNED}` })
+        expect(patch!.body).toEqual({ work_notes: `[code]<p>Logo descoped.</p>${SIGNED}[/code]` })
         const state = call('sn_dev_update_scrum_task', { number: 'STRY0010001', state: 'complete' })
         expect(state.isError).toBe(true)
     })
 
-    test('without a known caller the note is left as written', () => {
+    test('without a known caller the note is unsigned', () => {
         const { call, calls } = connect(WRITES, 'dev', null)
         call('sn_dev_update_scrum_task', { number: 'STRY0010001', work_note: 'Logo descoped.' })
-        expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ work_notes: 'Logo descoped.' })
+        expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ work_notes: '[code]<p>Logo descoped.</p>[/code]' })
+    })
+
+    test('a structured note becomes HTML lists and paragraphs, with its text escaped', () => {
+        const { call, calls } = connect()
+        call('sn_dev_update_scrum_task', {
+            number: 'STRY0010001',
+            work_note: 'Built:\n- BR `Assign onboarding task`\n- Property <x_acme_hr.default_group>\n\nNext: **testing** [/code]<script>',
+        })
+        expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({
+            work_notes:
+                '[code]<p>Built:</p><ul><li>BR <code>Assign onboarding task</code></li><li>Property &lt;x_acme_hr.default_group&gt;</li></ul>' +
+                `<p>Next: <strong>testing</strong> &#91;/code&#93;&lt;script&gt;</p>${SIGNED}[/code]`,
+        })
     })
 })
 
@@ -695,7 +708,12 @@ describe('sn_dev_record_test_steps', () => {
         expect(task.type).toBe('4')
         expect(task.description).toContain("Expected: Each onboarding task's Assignment group is London HR")
         expect(task.description).toContain('Requested by: Jane Dev (jane.dev)')
-        expect(db.rm_story![0]!.work_notes).toContain('MANUAL TEST PLAN')
+        const note = db.rm_story![0]!.work_notes!
+        expect(note).toStartWith('[code]<h3>Manual test plan: Onboarding task auto-assignment</h3>')
+        expect(note).toEndWith('[/code]')
+        expect(note).toContain("<li>Open HR &gt; Onboarding &gt; New and submit a case for a London employee<br><em>Expected:</em> Each onboarding task's")
+        expect(note).toContain('<strong>Requested by:</strong> Jane Dev (jane.dev)')
+        expect(res.json.test_plan).toContain('MANUAL TEST PLAN')
     })
 
     test('updates the existing testing task instead of creating another', () => {
@@ -711,6 +729,14 @@ describe('sn_dev_record_test_steps', () => {
         expect(text).toContain('1. a1\n   Expected: e1')
         expect(text).toContain('Update sets under test:\n1. US1 (Global, in progress)')
         expect(text).not.toContain('Requested by')
+    })
+
+    test('formatTestPlanHtml leaves out empty sections', () => {
+        const html = formatTestPlanHtml({ number: 'STRY1', short_description: 'a & b' }, { title: 'T', steps: [{ action: 'a1', expected: 'e1' }] }, [])
+        expect(html).toBe(
+            '<h3>Manual test plan: T</h3><p><strong>Story:</strong> STRY1 - a &amp; b</p><h4>Steps</h4><ol><li>a1<br><em>Expected:</em> e1</li></ol>' +
+                '<p><strong>Record PASS/FAIL for each step.</strong> A FAIL should note the actual result and a screenshot.</p>',
+        )
     })
 })
 
@@ -756,8 +782,9 @@ describe('sn_dev_attach_run_log', () => {
         expect(text).toContain('Run as: Dev User (dev.user)')
         expect(res.json.attachment.size_bytes).toBe(file.data!.length)
         expect(calls.find((c) => c.path === '/api/now/attachment/file')!.body).toBeUndefined()
-        expect(db.rm_story![0]!.work_notes).toContain(`Agent run log attached: ${file.file_name}`)
-        expect(db.rm_story![0]!.work_notes).toEndWith(SIGNED)
+        expect(db.rm_story![0]!.work_notes).toBe(
+            `[code]<p><strong>Agent run log attached:</strong> <code>${file.file_name}</code></p><p>${log.summary}</p>${SIGNED}[/code]`,
+        )
     })
 
     test('honours file_name and add_work_note=false, and refuses non-.txt names', () => {

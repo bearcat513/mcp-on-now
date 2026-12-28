@@ -158,3 +158,17 @@ describe('profiles', () => {
         expect(applyProfile(target, PROFILES.cmdb).writeTools.size).toBe(0)
     })
 })
+
+describe('textToHtml', () => {
+    test('paragraphs, line breaks, lists, continuations and headings', async () => {
+        const { textToHtml } = await import('../src/server/work-notes.ts')
+        expect(textToHtml('# Done\nline one\nline two\n\n1. first\n   more\n2) second\n* bullet')).toBe(
+            '<h4>Done</h4><p>line one<br>line two</p><ol><li>first<br>more</li><li>second</li></ol><ul><li>bullet</li></ul>',
+        )
+    })
+
+    test('escapes markup and [code] tags', async () => {
+        const { htmlWorkNote } = await import('../src/server/work-notes.ts')
+        expect(htmlWorkNote('a <b> & "c" [code]x[/CODE]')).toBe('[code]<p>a &lt;b&gt; &amp; &quot;c&quot; &#91;code&#93;x&#91;/CODE&#93;</p>[/code]')
+    })
+})
