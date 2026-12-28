@@ -15,6 +15,8 @@ export interface Staging {
     fromBase64(base64: string, contentType: string): string
     /** Remembers an attachment created elsewhere (a download) so it is deleted with the rest. */
     track(attachmentSysId: string): void
+    /** Reads a staged file as text (e.g. the error body of a failed download); '' if it can't. Never throws. */
+    readText(attachmentSysId: string): string
     /** Deletes every staged file. Never throws. */
     dispose(): void
 }
@@ -34,6 +36,17 @@ export function makeStaging(targetSysId: string): Staging {
         },
         track(id) {
             if (id) staged.push(id)
+        },
+        readText(id) {
+            if (!id) return ''
+            try {
+                const att = new GlideRecord('sys_attachment')
+                if (!att.get(id)) return ''
+                return String(new GlideSysAttachment().getContent(att) ?? '')
+            } catch (err) {
+                gs.error(`MCP: could not read staged attachment ${id}: ${err instanceof Error ? err.message : String(err)}`)
+                return ''
+            }
         },
         dispose() {
             const sa = new GlideSysAttachment()

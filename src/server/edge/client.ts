@@ -54,14 +54,17 @@ export function makeTargetClient(baseUrl: string, auth: TargetAuth, timeoutMs: n
             const res = rm.execute()
             status = Number(res.getStatusCode())
             seen.status = status || 0
-            text = String(res.getBody() ?? '')
             contentType = String(res.getHeader('Content-Type') ?? '')
             if (download) {
+                // The body went to an attachment: getBody() throws once saveResponseBodyAsAttachment is set.
                 stagedId = String(res.getResponseAttachmentSysid() ?? '')
                 staging?.track(stagedId)
                 const length = Number(res.getHeader('Content-Length'))
                 if (Number.isFinite(length) && length >= 0) seen.responseBytes = length
+                // A failed download's body is the error JSON: read it back so the error says why.
+                text = status >= 200 && status < 300 ? '' : (staging?.readText(stagedId) ?? '')
             } else {
+                text = String(res.getBody() ?? '')
                 seen.responseBytes = utf8Bytes(text)
             }
             seen.responseType = contentType
