@@ -24,7 +24,7 @@ export type Handler = (call: RecordedCall) => { status?: number; body?: unknown;
  */
 export function mockServiceNow(routes: Record<string, Handler | unknown>) {
     const calls: RecordedCall[] = []
-    /** Files "staged on the control instance" by downloads, like edge/staging.ts. */
+    /** Files "staged on the control instance" by downloads, like the McpStaging Script Include. */
     const staged = new Map<string, Uint8Array>()
     const sn = ((path: string, { method = 'GET', params = {}, body, upload, download }: RequestOptions = {}) => {
         const call: RecordedCall = {

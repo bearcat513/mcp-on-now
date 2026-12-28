@@ -65,6 +65,38 @@ declare global {
                         table: 'sys_properties'
                         id: '72407f08ee064672aa3ad3e6d5b3bc09'
                     }
+                    'si-mcp-audit-log': {
+                        table: 'sys_script_include'
+                        id: 'bef3404b35e342a7b987eac83e8cf4d5'
+                    }
+                    'si-mcp-handler': {
+                        table: 'sys_script_include'
+                        id: '27addfae0d82446f9eda162193c98d53'
+                    }
+                    'si-mcp-modules': {
+                        table: 'sys_script_include'
+                        id: 'b8f6da6605ba4bdd8d1bbda5b6e621fb'
+                    }
+                    'si-mcp-staging': {
+                        table: 'sys_script_include'
+                        id: '049966ae70274aff9bb4c89c6aa5006d'
+                    }
+                    'si-mcp-target-client': {
+                        table: 'sys_script_include'
+                        id: 'fd1db0c2d2d646e4a97ac8380bd4db46'
+                    }
+                    'si-mcp-target-config': {
+                        table: 'sys_script_include'
+                        id: '47bbc8df9a9b4e23a4e1152a19e1f40c'
+                    }
+                    'si-mcp-transaction-log': {
+                        table: 'sys_script_include'
+                        id: 'a0847e2608144f7d9baf054b3d7e20d7'
+                    }
+                    src_server_bridge_ts: {
+                        table: 'sys_module'
+                        id: '0b469d199066425dbcd2ec69f12187aa'
+                    }
                     src_server_config_ts: {
                         table: 'sys_module'
                         id: '90a021b1df1e4f3f80c251602586455e'
@@ -72,26 +104,32 @@ declare global {
                     src_server_edge_audit_ts: {
                         table: 'sys_module'
                         id: 'efb60853a8c142bbb134ead8e7904337'
+                        deleted: true
                     }
                     src_server_edge_client_ts: {
                         table: 'sys_module'
                         id: '590c0d89fe244eb788aa7bec69ee18b5'
+                        deleted: true
                     }
                     src_server_edge_handler_ts: {
                         table: 'sys_module'
                         id: 'c5df3cb0741443ddaf6894918a0deb75'
+                        deleted: true
                     }
                     src_server_edge_staging_ts: {
                         table: 'sys_module'
                         id: 'aa3731287a3342a1b5547397715b6591'
+                        deleted: true
                     }
                     'src_server_edge_target-config_ts': {
                         table: 'sys_module'
                         id: '129f173565024f1694a4b954e797a852'
+                        deleted: true
                     }
                     src_server_edge_transactions_ts: {
                         table: 'sys_module'
                         id: '939cb86ff85546cb84a3734e62ea51e8'
+                        deleted: true
                     }
                     src_server_errors_ts: {
                         table: 'sys_module'
@@ -537,6 +575,14 @@ declare global {
                             name: 'x_1040823_mcp_now_target'
                             element: 'name'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: '2215ff5ee01a434d9c8a3ec06ac75ac8'
+                        key: {
+                            id: 'fd1db0c2d2d646e4a97ac8380bd4db46'
+                            table: 'sys_script_include'
                         }
                     },
                     {
@@ -1000,6 +1046,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_es_latest_script'
+                        id: '69dd0dec4491402091cb89b56f52c900'
+                        key: {
+                            id: '049966ae70274aff9bb4c89c6aa5006d'
+                            table: 'sys_script_include'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '6ba6ed595f344628bb85eef75a414f06'
                         key: {
@@ -1346,6 +1400,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_es_latest_script'
+                        id: 'a4e8030fcf5b4c91b8ff27401c6c9560'
+                        key: {
+                            id: '47bbc8df9a9b4e23a4e1152a19e1f40c'
+                            table: 'sys_script_include'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'a50695ba9280437bb163f066b6cb0964'
                         key: {
@@ -1359,6 +1421,14 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'path'
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: 'a64baeeabbb84e3f8a5768c0809a961c'
+                        key: {
+                            id: 'b8f6da6605ba4bdd8d1bbda5b6e621fb'
+                            table: 'sys_script_include'
                         }
                     },
                     {
@@ -1440,6 +1510,14 @@ declare global {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'response_kind'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: 'b1264228c4f047df9747de9ff67e5d6a'
+                        key: {
+                            id: 'bef3404b35e342a7b987eac83e8cf4d5'
+                            table: 'sys_script_include'
                         }
                     },
                     {
@@ -1587,6 +1665,14 @@ declare global {
                                     name: 'x_1040823_mcp_now.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: 'bf0102e23e014bc39a94d9aefbd707bf'
+                        key: {
+                            id: '27addfae0d82446f9eda162193c98d53'
+                            table: 'sys_script_include'
                         }
                     },
                     {
@@ -1880,6 +1966,14 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_target'
                             element: 'denied_tables'
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: 'dfc0b9dd787146dfba8e591784031beb'
+                        key: {
+                            id: 'a0847e2608144f7d9baf054b3d7e20d7'
+                            table: 'sys_script_include'
                         }
                     },
                     {

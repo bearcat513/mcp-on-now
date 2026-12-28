@@ -123,5 +123,6 @@ export const registerAddWorkNote: RegisterTool = (ctx) =>
         'Add a work note',
         'Add an internal work note (not visible to the caller) to a task record. Show the user the exact text and get their ' +
             'confirmation before calling. On stories (rm_story) and scrum tasks (rm_scrum_task) the plain text is posted as HTML in ' +
-            "[code]…[/code]: blank lines separate paragraphs, '- ' lines make bullets, '1. ' lines numbered items.",
+            "[code]…[/code]: write them as short '- ' bullet lines, one fact each, rather than a paragraph ('1. ' lines make numbered " +
+            'items, blank lines separate paragraphs).',
     )

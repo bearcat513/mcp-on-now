@@ -1,6 +1,6 @@
 /**
  * Turns an x_1040823_mcp_now_target record (as plain values) into the config the tools use.
- * Pure: edge/target-config.ts reads the record, this module checks and parses it.
+ * Pure: the McpTargetConfig Script Include reads the record, this module checks and parses it.
  */
 import { parseFieldRules, parseTablePatterns, splitList, type FieldRule, type TablePatterns } from './patterns.ts'
 import { isProfileName, PROFILE_NAMES, type ProfileName } from './profiles.ts'

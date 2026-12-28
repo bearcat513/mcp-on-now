@@ -783,8 +783,22 @@ describe('sn_dev_attach_run_log', () => {
         expect(res.json.attachment.size_bytes).toBe(file.data!.length)
         expect(calls.find((c) => c.path === '/api/now/attachment/file')!.body).toBeUndefined()
         expect(db.rm_story![0]!.work_notes).toBe(
-            `[code]<p><strong>Agent run log attached:</strong> <code>${file.file_name}</code></p><p>${log.summary}</p>${SIGNED}[/code]`,
+            `[code]<p><strong>Agent run log attached:</strong> <code>${file.file_name}</code></p><p>${log.summary}</p>` +
+                '<p><strong>Files changed:</strong></p><ul><li>created: sys_script <code>Assign onboarding tasks</code></li></ul>' +
+                `<p><strong>Open items:</strong></p><ul><li>Create the read ACL by hand</li></ul>${SIGNED}[/code]`,
         )
+    })
+
+    test('the work note keeps a bulleted summary as a list and caps long lists', () => {
+        const artifacts = Array.from({ length: 17 }, (_, i) => ({ table: 'sys_script', name: `Rule ${i + 1}`, change: 'created' }))
+        const { call } = connect()
+        const res = call('sn_dev_attach_run_log', { ...log, summary: '- Built the rules\n- Moved 2 updates out of Default', artifacts, open_items: [] })
+        expect(res.isError).toBe(false)
+        const note = String(db.rm_story![0]!.work_notes)
+        expect(note).toContain('</p><ul><li>Built the rules</li><li>Moved 2 updates out of Default</li></ul>')
+        expect(note).toContain('<li>created: sys_script <code>Rule 15</code></li><li>… and 2 more (see the log)</li></ul>')
+        expect(note).not.toContain('Rule 16')
+        expect(note).not.toContain('Open items')
     })
 
     test('honours file_name and add_work_note=false, and refuses non-.txt names', () => {

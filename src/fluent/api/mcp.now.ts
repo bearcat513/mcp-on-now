@@ -1,6 +1,5 @@
 import '@servicenow/sdk/global'
 import { RestApi } from '@servicenow/sdk/core'
-import { handleGet, handlePost } from '../../server/edge/handler'
 import { mcpEndpointAcl } from '../security/acls.now'
 
 /** /api/x_1040823_mcp_now/mcp/{target}/{profile} — MCP Streamable HTTP, stateless, JSON responses only. */
@@ -18,7 +17,9 @@ RestApi({
             name: 'rpc',
             method: 'POST',
             path: '/{target}/{profile}',
-            script: handlePost,
+            script: `(function process(request, response) {
+    new McpHandler().post(request, response)
+})(request, response)`,
             shortDescription: 'JSON-RPC: initialize, ping, tools/list, tools/call and notifications',
             enforceAcl: [mcpEndpointAcl],
         },
@@ -27,7 +28,9 @@ RestApi({
             name: 'no_stream',
             method: 'GET',
             path: '/{target}/{profile}',
-            script: handleGet,
+            script: `(function process(request, response) {
+    new McpHandler().get(request, response)
+})(request, response)`,
             shortDescription: 'Always 405: there is no SSE stream',
             enforceAcl: [mcpEndpointAcl],
         },

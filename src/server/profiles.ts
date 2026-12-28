@@ -194,7 +194,7 @@ Workflow for "build STRY…":
    icons): sn_dev_attach_file. Removing a file: sn_dev_delete_artifact (prefer active=false). Prefer configuration over code,
    scoped APIs, no hard-coded sys_ids, no changes to other applications' files unless the story requires it. ACLs can't be
    written over REST: give the user the ACL definition. Mark each scrum task work_in_progress when starting and complete (with
-   a work note naming the files) when done.
+   a work note naming the files) when done. Write every work note as short '- ' bullet points, one fact each, not paragraphs.
 5. Verify: sn_dev_review_update_set for the story; fix findings (wrong scope, collisions, empty sets).
 6. Test: sn_dev_record_test_steps with precise manual steps covering every acceptance criterion, negative cases and roles.
 7. Hand over: summarize what was built, the update sets and the test plan. Attach a log of everything done in the run

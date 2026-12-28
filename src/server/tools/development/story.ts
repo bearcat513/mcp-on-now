@@ -212,15 +212,20 @@ export const registerDevUpdateScrumTask: RegisterTool = (ctx) => {
                 'Track progress on a scrum task: move its state (set work_in_progress when starting, complete when done), update ' +
                 'remaining hours and add a work note describing what was built (artifact names, update set). Identify it by number or sys_id. ' +
                 "Pass a story number (STRY…) instead to add a work note to the story itself (e.g. descoped items, decisions, hand-over); " +
-                "the story's requirements are never changed. Write work_note as plain text: blank lines separate paragraphs, '- ' lines " +
-                "make bullets, '1. ' lines numbered items, `backticks` code and **double asterisks** bold. It is posted as HTML in " +
-                '[code]…[/code] so it reads well in the activity stream, and signed with the requesting user.',
+                "the story's requirements are never changed. Write work_note as short '- ' bullet lines, one fact each (what changed, " +
+                'which file, which update set, what is left), not sentences run together in a paragraph; an optional one-line lead-in ' +
+                "may come first. '1. ' lines make numbered items, `backticks` code and **double asterisks** bold. It is posted as HTML " +
+                'in [code]…[/code] so it reads well in the activity stream, and signed with the requesting user.',
             inputSchema: obj({
                 number: withOpts(recordNumber, { description: 'Scrum task number, e.g. STSK0010001, or a story number for a story work note' }),
                 sys_id: sysId,
                 state: oneOf(['draft', 'ready', 'work_in_progress', 'complete', 'cancelled']),
                 remaining_hours: num({ minimum: 0, maximum: 1000 }),
-                work_note: strSchema({ minLength: 1, maxLength: 4000 }),
+                work_note: strSchema({
+                    minLength: 1,
+                    maxLength: 4000,
+                    description: "Bullet points, e.g. \"Built:\\n- BR `Assign onboarding task`\\n- Property `x_acme_hr.default_group`\"",
+                }),
             }),
             annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
         },
@@ -496,6 +501,25 @@ export function formatRunLog(story: { number: string; short_description: string 
 }
 
 const MAX_RUN_LOG_CHANGES = 500
+const MAX_WORK_NOTE_ITEMS = 15
+
+/** A bulleted HTML list of at most MAX_WORK_NOTE_ITEMS items, pointing to the log for the rest. */
+function bulletList(items: string[]): string {
+    const shown = items.slice(0, MAX_WORK_NOTE_ITEMS).map(inlineHtml)
+    if (items.length > shown.length) shown.push(`… and ${items.length - shown.length} more (see the log)`)
+    return `<ul>${shown.map((i) => `<li>${i}</li>`).join('')}</ul>`
+}
+
+/** The story work note for an attached run log: the file, the summary, then the files changed and open items as bullets. */
+export function runLogWorkNote(fileName: string, log: Pick<RunLog, 'summary' | 'artifacts' | 'open_items'>): string {
+    const listed = (heading: string, items: string[] | undefined) => (items?.length ? `<p><strong>${heading}:</strong></p>${bulletList(items)}` : '')
+    return (
+        `<p><strong>Agent run log attached:</strong> <code>${escapeHtml(fileName)}</code></p>` +
+        textToHtml(log.summary) +
+        listed('Files changed', log.artifacts?.map((a) => `${a.change}: ${a.table} \`${a.name}\``)) +
+        listed('Open items', log.open_items)
+    )
+}
 
 type RunLogArgs = RunLog & { story?: string; story_sys_id?: string; file_name?: string; add_work_note: boolean }
 
@@ -514,7 +538,11 @@ export const registerDevAttachRunLog: RegisterTool = (ctx) => {
             inputSchema: obj(
                 {
                     ...storyRef,
-                    summary: strSchema({ minLength: 10, maxLength: 4000, description: 'What the run set out to do and what it achieved' }),
+                    summary: strSchema({
+                        minLength: 10,
+                        maxLength: 4000,
+                        description: "What the run set out to do and what it achieved, as short '- ' bullet lines (it is also the story work note)",
+                    }),
                     actions: arr(runAction, { minItems: 1, maxItems: 300, description: 'Every action, in the order performed' }),
                     artifacts: arr(
                         obj(
@@ -603,7 +631,7 @@ export const registerDevAttachRunLog: RegisterTool = (ctx) => {
             if (args.add_work_note) {
                 sn(`/api/now/table/${STORY_TABLE}/${s.sys_id}`, {
                     method: 'PATCH',
-                    body: { work_notes: workNote(ctx, `<p><strong>Agent run log attached:</strong> <code>${escapeHtml(fileName)}</code></p>${textToHtml(args.summary)}`) },
+                    body: { work_notes: workNote(ctx, runLogWorkNote(fileName, args)) },
                     params: { sysparm_fields: 'sys_id' },
                 })
             }

@@ -8,8 +8,8 @@ instance**, calling **target** instances over REST. This implements the design i
 MCP client ── POST JSON-RPC, signed in to the control instance
    ▼
 /api/x_1040823_mcp_now/mcp/{target}/{profile}      (rest_endpoint ACL: x_1040823_mcp_now.user)
-   │  edge/handler.ts → mcp/dispatch.ts → tools → policy
-   │  edge/client.ts: RESTMessageV2 + the target's credential profile
+   │  McpHandler (Script Include) → mcp/dispatch.ts → tools → policy
+   │  McpTargetClient (Script Include): RESTMessageV2 + the target's credential profile
    ▼
 Target instance: Table API, Stats API, Knowledge API
 ```
@@ -18,15 +18,16 @@ Target instance: Table API, Stats API, Knowledge API
 
 | Piece | Where |
 |---|---|
-| REST API: `POST /{target}/{profile}` (JSON-RPC), `GET` → 405 | `src/fluent/api/mcp.now.ts`, `src/server/edge/handler.ts` |
+| REST API: `POST /{target}/{profile}` (JSON-RPC), `GET` → 405 | `src/fluent/api/mcp.now.ts`, Script Include `McpHandler` |
+| Script Includes: the instance-facing logic, readable in **System Definition → Script Includes**: `McpHandler` (the request), `McpTargetConfig` (target record), `McpTargetClient` (RESTMessageV2), `McpStaging`, `McpAuditLog`, `McpTransactionLog`, and `McpModules`, which loads the server modules | `src/script-includes/`, `src/fluent/script-includes/mcp.now.ts` |
 | JSON-RPC: `initialize`, `ping`, `tools/list`, `tools/call`, notifications, batches | `src/server/mcp/dispatch.ts` |
 | Tools: find/describe table, choices, query, get record, aggregate, whoami, journal, knowledge, approvals, create/update record, comments/work notes | `src/server/tools/` |
 | Development toolkit: the 15 `sn_dev_*` tools (stories, scrum tasks, update sets, scope switching, any application file, attachments, test steps, run logs) | `src/server/tools/development/` |
 | Profiles: `default`, `itsm`, `esc`, `csm`, `cmdb`, `dev` (the only one serving the development toolkit) | `src/server/profiles.ts` |
 | Policy: table allow/deny lists, dot-walk checks, denied fields, `javascript:` allowlist | `src/server/policy.ts` |
 | Target config, one record per target instance | `x_1040823_mcp_now_target`, `src/server/config.ts` |
-| Audit: one row per `tools/call` (field names, never values) | `x_1040823_mcp_now_audit`, `src/server/edge/audit.ts` |
-| Transaction log: one row per HTTP exchange with a target (method, path, parameter and body field names, sizes, status, records, timing, errors; never values), linked to its audit row; rows of one request share a correlation id, returned in the `X-MCP-Correlation-Id` response header | `x_1040823_mcp_now_transaction`, `src/server/traffic.ts`, `src/server/edge/transactions.ts` |
+| Audit: one row per `tools/call` (field names, never values) | `x_1040823_mcp_now_audit`, `McpAuditLog` |
+| Transaction log: one row per HTTP exchange with a target (method, path, parameter and body field names, sizes, status, records, timing, errors; never values), linked to its audit row; rows of one request share a correlation id, returned in the `X-MCP-Correlation-Id` response header | `x_1040823_mcp_now_transaction`, `src/server/traffic.ts`, `McpTransactionLog` |
 | Roles: `x_1040823_mcp_now.user` (call the endpoint), `.admin` (targets, audit log) | `src/fluent/security/` |
 | Navigator: **MCP Control → Targets / Audit Log / Transaction Log** (admins); audit rows list their transactions | `src/fluent/navigation.now.ts` |
 | Property: `x_1040823_mcp_now.request_timeout_ms` (default 30000) | `src/fluent/properties.now.ts` |
@@ -52,7 +53,7 @@ Target instance: Table API, Stats API, Knowledge API
   `sn_dev_context` warns when the current update set was requested by someone else.
 - **Binary files go through staging.** A scoped RESTMessageV2 can only send a string or an existing attachment, and
   can only keep a binary response as an attachment. So `sn_dev_attach_file` stages files as temporary attachments on
-  the target's own `x_1040823_mcp_now_target` record (`edge/staging.ts`) and deletes them when the request ends.
+  the target's own `x_1040823_mcp_now_target` record (`McpStaging`) and deletes them when the request ends.
   Base64 uploads are capped at about 700 KB by the 1 MB request body limit; copying an attachment allows 5 MB.
 - **Relative imports end in `.ts`.** The instance resolves modules by their stored path (`…/registry.ts`), and the SDK
   doesn't rewrite import specifiers, so `import … from './registry'` fails at runtime.
@@ -60,14 +61,19 @@ Target instance: Table API, Stats API, Knowledge API
 ## Develop
 
 ```sh
-bun test            # 155 tests: tools and the dev toolkit (ported from servicenow-mcp), dispatch, transaction log, config, validator, profiles
+bun test            # 162 tests: tools and the dev toolkit (ported from servicenow-mcp), dispatch, transaction log, config, validator, profiles
 npm run typecheck
 npm run build       # now-sdk build
 npm run deploy      # now-sdk install (default auth alias)
 ```
 
-Only `src/server/edge/` imports `@servicenow/glide`; everything else runs under `bun test` with the mock in
-`test/mock-servicenow.ts`.
+The split: everything that touches the instance (the REST request and response, GlideRecord, attachments,
+RESTMessageV2) is in the Script Includes under `src/script-includes/` (plain JavaScript, `Class.create`). The MCP
+logic (JSON-RPC, tools, policy, profiles) is TypeScript server modules in `src/server/`, with no `@servicenow/glide`
+imports, so it runs under `bun test` with the mock in `test/mock-servicenow.ts`. The Script Includes reach the modules
+through `src/server/bridge.ts`, which `McpModules` requires by its stored path
+(`x_1040823_mcp_now/mcp-on-now/<version>/src/server/bridge.ts`). **Bumping the version in `package.json` means
+updating `McpModules.PATH`** as well: `test/bridge.test.ts` fails until you do.
 
 ## Set up a target
 
