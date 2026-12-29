@@ -31,6 +31,7 @@ Target instance: Table API, Stats API, Knowledge API
 | Roles: `x_1040823_mcp_now.user` (call the endpoint), `.admin` (targets, audit log) | `src/fluent/security/` |
 | Navigator: **MCP Control → Targets / Audit Log / Transaction Log** (admins); audit rows list their transactions | `src/fluent/navigation.now.ts` |
 | Property: `x_1040823_mcp_now.request_timeout_ms` (default 30000) | `src/fluent/properties.now.ts` |
+| Table Cleaner: transaction log kept 30 days, audit log 90 days (edit the `sys_auto_flush` records to change) | `src/fluent/table-cleaner.now.ts` |
 
 **Not ported yet:** `sn_customer_qbr` and the deck, per-user outbound OAuth
 (the field exists; such a target is refused), the metadata cache table, ATF tests.
@@ -55,13 +56,17 @@ Target instance: Table API, Stats API, Knowledge API
   can only keep a binary response as an attachment. So `sn_dev_attach_file` stages files as temporary attachments on
   the target's own `x_1040823_mcp_now_target` record (`McpStaging`) and deletes them when the request ends.
   Base64 uploads are capped at about 700 KB by the 1 MB request body limit; copying an attachment allows 5 MB.
+- **`${…}` never reaches RESTMessageV2.** It treats `${name}` in the endpoint, query parameters and body as a variable
+  and drops any it doesn't know, which emptied Service Portal templates like `${Chess}`. So `src/server/outbound.ts`
+  sends `$` in JSON bodies as `\u0024`, percent-encodes the query string into the endpoint instead of using
+  `setQueryParameter()`, and `McpTargetClient` sends a text body containing `${` from a staged attachment.
 - **Relative imports end in `.ts`.** The instance resolves modules by their stored path (`…/registry.ts`), and the SDK
   doesn't rewrite import specifiers, so `import … from './registry'` fails at runtime.
 
 ## Develop
 
 ```sh
-bun test            # 162 tests: tools and the dev toolkit (ported from servicenow-mcp), dispatch, transaction log, config, validator, profiles
+bun test            # 173 tests: tools and the dev toolkit (ported from servicenow-mcp), dispatch, the handler and target client Script Includes, outbound encoding, transaction log, config, validator, profiles
 npm run typecheck
 npm run build       # now-sdk build
 npm run deploy      # now-sdk install (default auth alias)
@@ -102,12 +107,14 @@ On the **control** instance (as admin):
 
    For a quick test on a PDI, Basic auth works too: `--header "Authorization: Basic $(printf 'user:pass' | base64)"`.
 
-6. Optional: a REST API rate limit rule on the **MCP** API, and Table Cleaner entries for `x_1040823_mcp_now_audit` and
-   `x_1040823_mcp_now_transaction` (the transaction log grows fastest: the dev toolkit makes 10–15 rows per write).
+6. Optional: a REST API rate limit rule on the **MCP** API. Table Cleaner rules for the audit (90 days) and
+   transaction (30 days) logs come with the app; the transaction log grows fastest, at 10–15 rows per dev toolkit write.
 
 ### The `dev` profile (development toolkit)
 
-Only for a **sub-production** target whose stories (`rm_story`) are synced from production. On the target record,
+Only for a **sub-production** target whose stories (`rm_story`) are synced from production. A target whose
+Environment is **Production** never serves it: `/<target>/dev` returns 403, and listing `dev` in its Profiles served
+is refused as a misconfiguration. On the target record,
 the read tools (`sn_dev_get_story`, `sn_dev_context`, `sn_dev_review_update_set`) appear whenever `rm_story` and
 `sys_update_set` are allowed. The write tools also need **Read only** unchecked and `development` in **Write tools**.
 They don't use Writable tables: each tool writes only its own tables (scrum tasks, story work notes, update sets, the
@@ -127,7 +134,7 @@ Connect at `…/mcp/<target>/dev`.
 |---|---|---|
 | 1 | async/await in a Scripted REST transaction | Avoided: the client contract is synchronous |
 | 2 | Zod on the instance | Avoided: hand JSON Schema; validator verified on the instance via `now-sdk exec` |
-| 3 | Unwrapped `getStreamWriter()` replies; `Accept: application/json, text/event-stream` | Needs a live HTTP call |
+| 3 | Unwrapped `getStreamWriter()` replies; `Accept: application/json, text/event-stream` | Works: Claude Code connects over HTTP and calls tools |
 | 4 | Per-user outbound OAuth | Deferred |
 | 5 | Worst-case timing | Dev toolkit ported; `sn_dev_save_artifact` makes about 10–15 outbound calls per write. Not yet timed on an instance |
 | 6 | Retries | Dropped (no supported sleep) |

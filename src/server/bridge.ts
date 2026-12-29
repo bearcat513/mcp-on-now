@@ -8,10 +8,11 @@
  * McpModules (src/script-includes/mcp-modules.js) requires this file by its stored path, which includes the
  * package name and version from package.json: test/bridge.test.ts fails when the two disagree.
  */
-export { parseTarget } from './config.ts'
+export { parseTarget, profileRefusal } from './config.ts'
 export { serviceNowError } from './errors.ts'
 export { handleRpc, RPC } from './mcp/dispatch.ts'
 export { buildServer, SERVER_NAME, VERSION } from './mcp/server.ts'
+export { endpoint, jsonBody, needsStaging } from './outbound.ts'
 export { isProfileName } from './profiles.ts'
 export { DEFAULT_TIMEOUT_MS, interpretResponse, transportError } from './response.ts'
 export { makeTrafficLog, utf8Bytes, withTraffic } from './traffic.ts'

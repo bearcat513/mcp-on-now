@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { parseTarget, resolveBaseUrl } from '../src/server/config.ts'
+import { parseTarget, profileRefusal, resolveBaseUrl } from '../src/server/config.ts'
 import { PROFILE_NAMES } from '../src/server/profiles.ts'
 import { baseRow } from './mock-servicenow.ts'
 
@@ -54,6 +54,17 @@ describe('parseTarget', () => {
         expect(parse({ profiles: 'itsm, cmdb' }).profiles).toEqual(['itsm', 'cmdb'])
         expect(parse({ profiles: 'dev' }).profiles).toEqual(['dev'])
         expect(() => parse({ profiles: 'itsm,qbr' })).toThrow(/"qbr" is not one of/)
+    })
+
+    test('a production target never serves the dev profile', () => {
+        const prod = parseTarget({ ...baseRow, environment: 'production' })
+        expect(prod.profiles).not.toContain('dev')
+        expect(prod.profiles).toContain('default')
+        expect(parseTarget(baseRow).profiles).toContain('dev')
+        expect(() => parseTarget({ ...baseRow, environment: 'production', profiles: 'default, dev' })).toThrow(/sub-production/)
+        expect(profileRefusal(prod, 'dev')).toMatch(/never served on a production target/)
+        expect(profileRefusal(prod, 'default')).toBeNull()
+        expect(profileRefusal(parseTarget(baseRow), 'dev')).toBeNull()
     })
 
     test('bad table patterns name the field', () => {

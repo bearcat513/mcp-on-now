@@ -3,7 +3,8 @@
  *
  * The caller is already signed in to this control instance and has passed the rest_endpoint ACL
  * (x_1040823_mcp_now.user) before this runs. A POST goes:
- *   1. resolve the {target} record and {profile} (404 for anything not served, 500 for a misconfigured target)
+ *   1. resolve the {target} record and {profile} (404 for anything not served, 403 for the dev profile on a
+ *      production target, 500 for a misconfigured target)
  *   2. read the JSON-RPC body (413 past 1 MB)
  *   3. build the target client (McpTargetClient), staging area (McpStaging) and traffic log
  *   4. dispatch the JSON-RPC message(s) to the tools; after each tools/call write its audit row (McpAuditLog)
@@ -111,6 +112,8 @@ McpHandler.prototype = {
             gs.error('MCP target "' + targetName + '" is misconfigured: ' + why);
             return { status: 500, message: 'Target "' + targetName + '" is misconfigured: ' + why + ' Ask an MCP admin to fix the target record.' };
         }
+        var refusal = this.m.profileRefusal(target, profile);
+        if (refusal) return { status: 403, message: refusal };
         if (target.profiles.indexOf(profile) < 0) return notFound;
         return { target: target, profile: profile };
     },

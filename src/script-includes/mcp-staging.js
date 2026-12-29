@@ -25,6 +25,16 @@ McpStaging.prototype = {
         return id;
     },
 
+    /** Stages text content (a body RESTMessageV2 would otherwise rewrite); returns the attachment's sys_id. */
+    fromText: function (text, contentType) {
+        var gr = new GlideRecord(this.table);
+        if (!gr.get(this.recordSysId)) throw new Error("Can't stage the file: target record " + this.recordSysId + ' was not found');
+        var id = String(new GlideSysAttachment().write(gr, 'mcp-upload', contentType, text) || '');
+        if (!id) throw new Error('Could not stage the file on the control instance');
+        this.staged.push(id);
+        return id;
+    },
+
     /** Remembers an attachment created elsewhere (a download) so it is deleted with the rest. */
     track: function (attachmentSysId) {
         if (attachmentSysId) this.staged.push(attachmentSysId);

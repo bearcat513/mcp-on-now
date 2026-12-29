@@ -39,27 +39,28 @@ McpTargetClient.prototype = {
         var upload = opts.upload;
         var download = Boolean(opts.download);
 
+        // RESTMessageV2 drops `${…}` from the endpoint, query parameters and body (see outbound.ts): the query
+        // string is percent-encoded into the endpoint, never set with setQueryParameter(), and JSON escapes `$`.
         var rm = new sn_ws.RESTMessageV2();
-        rm.setEndpoint(this.baseUrl + path);
+        rm.setEndpoint(m.endpoint(this.baseUrl, path, params));
         rm.setHttpMethod(method.toLowerCase());
         rm.setHttpTimeout(this.timeoutMs);
         rm.setFollowRedirect(false); // a redirect usually means a login page; never follow it with credentials
         rm.setAuthenticationProfile(this.auth.type, this.auth.profileSysId);
         rm.setRequestHeader('Accept', download ? '*/*' : 'application/json');
         rm.setRequestHeader('User-Agent', m.SERVER_NAME + '/' + m.VERSION);
-        rm.setQueryParameter('sysparm_exclude_reference_link', 'true');
-        for (var k in params) {
-            if (Object.prototype.hasOwnProperty.call(params, k) && params[k] !== undefined) rm.setQueryParameter(k, String(params[k]));
-        }
 
         if (upload) {
             rm.setRequestHeader('Content-Type', upload.contentType);
-            if ('text' in upload) rm.setRequestBody(upload.text);
-            else if ('base64' in upload) rm.setRequestBodyFromAttachment(this._staging().fromBase64(upload.base64, upload.contentType));
+            if ('text' in upload) {
+                // A text body can't be escaped: send one containing `${` from a staged attachment instead.
+                if (m.needsStaging(upload.text)) rm.setRequestBodyFromAttachment(this._staging().fromText(upload.text, upload.contentType));
+                else rm.setRequestBody(upload.text);
+            } else if ('base64' in upload) rm.setRequestBodyFromAttachment(this._staging().fromBase64(upload.base64, upload.contentType));
             else rm.setRequestBodyFromAttachment(upload.staged.staged_id);
         } else if (body !== undefined) {
             rm.setRequestHeader('Content-Type', 'application/json');
-            rm.setRequestBody(JSON.stringify(body));
+            rm.setRequestBody(m.jsonBody(body));
         }
         if (download) {
             var s = this._staging();

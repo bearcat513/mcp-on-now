@@ -6,7 +6,7 @@ import { baseRow } from './mock-servicenow.ts'
 const source = readFileSync(new URL('../src/script-includes/mcp-handler.js', import.meta.url), 'utf8')
 
 /** Runs the McpHandler Script Include with stand-ins for the platform and the other Script Includes. */
-function loadHandler() {
+function loadHandler(row: Record<string, unknown> = {}) {
     const Class = { create: () => function (this: any, ...args: unknown[]) { this.initialize?.(...args) } }
     const gs = {
         generateGUID: () => 'corr-1',
@@ -17,7 +17,7 @@ function loadHandler() {
         error: () => {},
     }
     const McpModules = { get: () => bridge }
-    function McpTargetConfig(this: any) { this.load = () => ({ ...baseRow }) }
+    function McpTargetConfig(this: any) { this.load = () => ({ ...baseRow, ...row }) }
     function McpTransactionLog(this: any) { this.write = () => {} }
     function McpAuditLog(this: any) { this.write = () => '' }
     function McpStaging(this: any) { this.dispose = () => {} }
@@ -63,5 +63,13 @@ describe('McpHandler Script Include', () => {
         expect(res.r.status).toBe(200)
         expect(reply.id).toBe(1)
         expect(reply.result.serverInfo).toBeDefined()
+    })
+
+    test('refuses the dev profile on a production target with 403', () => {
+        const McpHandler = loadHandler({ environment: 'production' })
+        const res = response()
+        new McpHandler().post({ pathParams: { target: baseRow.name, profile: 'dev' }, body: onceBody('{}') }, res)
+        expect(res.r.status).toBe(403)
+        expect(JSON.parse(res.r.text).error.message).toMatch(/never served on a production target/)
     })
 })

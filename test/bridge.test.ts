@@ -15,7 +15,7 @@ describe('Script Include bridge', () => {
 
     test('the bridge exports everything the Script Includes use', () => {
         const used = new Set<string>()
-        for (const name of ['mcp-handler', 'mcp-target-client']) {
+        for (const name of ['mcp-handler', 'mcp-target-client', 'mcp-staging']) {
             for (const [, member] of scriptInclude(name).matchAll(/\bm\.([A-Za-z_]\w*)/g)) used.add(member!)
         }
         expect(used.size).toBeGreaterThan(0)

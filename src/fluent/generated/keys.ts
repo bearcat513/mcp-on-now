@@ -25,6 +25,14 @@ declare global {
                         table: 'sys_module'
                         id: 'a4f939336c8345d499bf4cdbf2cc6624'
                     }
+                    'cleaner-audit': {
+                        table: 'sys_auto_flush'
+                        id: '64d64a3025454f5eb184b2f5968eaf76'
+                    }
+                    'cleaner-transaction': {
+                        table: 'sys_auto_flush'
+                        id: 'f6ff98093e0c433f9b12ae406d64711d'
+                    }
                     'mcp-api': {
                         table: 'sys_ws_definition'
                         id: 'e456369f8db449f1a83d42f48f3ecddf'
@@ -154,6 +162,10 @@ declare global {
                     src_server_metadata_ts: {
                         table: 'sys_module'
                         id: 'f658187c7f85457bbe993532a6b63379'
+                    }
+                    src_server_outbound_ts: {
+                        table: 'sys_module'
+                        id: 'b31ece8fbbdd4e47832dfdea88754495'
                     }
                     src_server_patterns_ts: {
                         table: 'sys_module'

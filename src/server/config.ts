@@ -74,13 +74,31 @@ function parseWriteTools(raw: string): Set<WriteToolGroup> {
     return new Set(list as WriteToolGroup[])
 }
 
-function parseProfiles(raw: string): ProfileName[] {
+/** The profile that changes configuration on the target: never served by a production target. */
+export const DEV_PROFILE: ProfileName = 'dev'
+
+function parseProfiles(raw: string, environment: string): ProfileName[] {
+    const production = environment === 'production'
     const list = splitList(raw)
-    if (!list.length) return [...PROFILE_NAMES]
+    if (!list.length) return PROFILE_NAMES.filter((p) => !(production && p === DEV_PROFILE))
     for (const p of list) {
         if (!isProfileName(p)) throw new Error(`Profiles served: "${p}" is not one of ${PROFILE_NAMES.join(', ')}`)
+        if (production && p === DEV_PROFILE) {
+            throw new Error(`Profiles served: "${DEV_PROFILE}" is for sub-production targets only; remove it or change Environment.`)
+        }
     }
     return list as ProfileName[]
+}
+
+/**
+ * Why this target refuses this profile outright, or null. The dev profile is never served on a production
+ * target, whatever the target record says: the development toolkit changes configuration and update sets.
+ */
+export function profileRefusal(target: Pick<Target, 'name' | 'environment'>, profile: string): string | null {
+    if (profile === DEV_PROFILE && target.environment === 'production') {
+        return `The ${DEV_PROFILE} profile is never served on a production target ("${target.name}"). Use a sub-production target.`
+    }
+    return null
 }
 
 function parseAuth(row: TargetRow): TargetAuth {
@@ -99,12 +117,13 @@ export function parseTarget(row: TargetRow): Target {
     const readOnly = row.read_only !== false
     // Typos in write tools are rejected even while read-only, so turning writes on later doesn't fail.
     const writeTools = parseWriteTools(row.write_tools)
+    const environment = row.environment || 'development'
     return {
         sysId: row.sys_id,
         name: row.name,
-        environment: row.environment || 'development',
+        environment,
         auth: parseAuth(row),
-        profiles: parseProfiles(row.profiles),
+        profiles: parseProfiles(row.profiles, environment),
         config: {
             baseUrl: resolveBaseUrl(row.url),
             readOnly,
