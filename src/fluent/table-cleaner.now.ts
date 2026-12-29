@@ -32,3 +32,16 @@ Record({
         description: 'MCP audit log: one row per tools/call. Kept 90 days.',
     },
 })
+
+Record({
+    $id: Now.ID['cleaner-chat'],
+    table: 'sys_auto_flush',
+    data: {
+        tablename: 'x_1040823_mcp_now_chat',
+        matchfield: 'sys_updated_on',
+        age: 2592000,
+        active: true,
+        cascade_delete: true,
+        description: 'MCP chats: their messages and tool calls hold target data. Removed 30 days after the last activity, with their messages and calls.',
+    },
+})

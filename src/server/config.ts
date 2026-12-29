@@ -33,6 +33,8 @@ export interface TargetRow {
     auth_mode: string
     basic_profile: string
     oauth_profile: string
+    /** sys_id of the Connection & Credential alias holding the Anthropic API key for chats with this target, or ''. */
+    chat_credential_alias: string
     profiles: string
     allowed_tables: string
     denied_tables: string
@@ -51,6 +53,8 @@ export interface Target {
     auth: TargetAuth
     /** Profiles this target serves at /{target}/{profile}. */
     profiles: readonly ProfileName[]
+    /** sys_id of the credential alias whose API Key credential the chat uses for this target; '' = no chat. */
+    chatCredentialAlias: string
     config: ServerConfig
 }
 
@@ -124,6 +128,7 @@ export function parseTarget(row: TargetRow): Target {
         environment,
         auth: parseAuth(row),
         profiles: parseProfiles(row.profiles, environment),
+        chatCredentialAlias: String(row.chat_credential_alias ?? '').trim(),
         config: {
             baseUrl: resolveBaseUrl(row.url),
             readOnly,
@@ -134,4 +139,31 @@ export function parseTarget(row: TargetRow): Target {
             writeTools: readOnly ? new Set() : writeTools,
         },
     }
+}
+
+export type Resolved = { target: Target; profile: ProfileName } | { status: 403 | 404 | 500; message: string; misconfigured?: boolean }
+
+/**
+ * The target and profile a request names, or why it is refused: 404 for anything not served, 403 for the dev profile
+ * on a production target, 500 for a target record that doesn't parse. `load` reads the active target record by name.
+ * Used by the MCP endpoint and the chat, so both apply the same rules.
+ */
+export function resolveTarget(targetName: string, profileName: string, load: (name: string) => TargetRow | null): Resolved {
+    const name = String(targetName ?? '').toLowerCase()
+    const profile = String(profileName ?? '').toLowerCase()
+    const notFound = { status: 404 as const, message: `No MCP endpoint at /${name}/${profile}` }
+    if (!isProfileName(profile)) return notFound
+    const row = load(name)
+    if (!row) return notFound
+    let target: Target
+    try {
+        target = parseTarget(row)
+    } catch (err) {
+        const why = err instanceof Error ? err.message : String(err)
+        return { status: 500, misconfigured: true, message: `Target "${name}" is misconfigured: ${why} Ask an MCP admin to fix the target record.` }
+    }
+    const refusal = profileRefusal(target, profile)
+    if (refusal) return { status: 403, message: refusal }
+    if (!target.profiles.includes(profile)) return notFound
+    return { target, profile }
 }

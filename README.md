@@ -2,7 +2,7 @@
 
 The ServiceNow MCP server (`~/local-dev/dev-tools/servicenow-mcp`) running as a Scripted REST API on a **control
 instance**, calling **target** instances over REST. This implements the design in
-[run-on-servicenow.md](run-on-servicenow.md), first pass: the platform pieces plus the core tools.
+[run-on-servicenow.md](docs/run-on-servicenow.md), first pass: the platform pieces plus the core tools.
 
 ```
 MCP client ── POST JSON-RPC, signed in to the control instance
@@ -32,6 +32,8 @@ Target instance: Table API, Stats API, Knowledge API
 | Navigator: **MCP Control → Targets / Audit Log / Transaction Log** (admins); audit rows list their transactions | `src/fluent/navigation.now.ts` |
 | Property: `x_1040823_mcp_now.request_timeout_ms` (default 30000) | `src/fluent/properties.now.ts` |
 | Table Cleaner: transaction log kept 30 days, audit log 90 days (edit the `sys_auto_flush` records to change) | `src/fluent/table-cleaner.now.ts` |
+
+| Chat: **MCP Control → Chat**, a page where people with `x_1040823_mcp_now.chat` ask Claude about a target. The tools run in-process as for the MCP endpoint; writes wait for the user's Approve/Reject. See [adding_chat_interface.md](docs/adding_chat_interface.md) | `src/server/chat/`, `src/client/`, Script Includes `McpChat`, `McpChatWorker`, `McpChatStore`, `McpAnthropicClient` |
 
 **Not ported yet:** `sn_customer_qbr` and the deck, per-user outbound OAuth
 (the field exists; such a target is refused), the metadata cache table, ATF tests.
@@ -66,8 +68,8 @@ Target instance: Table API, Stats API, Knowledge API
 ## Develop
 
 ```sh
-bun test            # 173 tests: tools and the dev toolkit (ported from servicenow-mcp), dispatch, the handler and target client Script Includes, outbound encoding, transaction log, config, validator, profiles
-npm run typecheck
+bun test            # 221 tests: tools and the dev toolkit (ported from servicenow-mcp), dispatch, the handler and target client Script Includes, outbound encoding, transaction log, config, validator, profiles, and the chat (loop, Script Includes against an in-memory instance, page components)
+npm run typecheck   # server modules and the chat page
 npm run build       # now-sdk build
 npm run deploy      # now-sdk install (default auth alias)
 ```
@@ -96,6 +98,7 @@ On the **control** instance (as admin):
    - Instance URL: `https://acmedev.service-now.com`
    - Environment, Basic auth profile (or OAuth profile)
    - Start with Read only checked and an explicit Allowed tables list.
+   - Chat API key (credential alias): only for the chat page, see [Set up chat](#set-up-chat).
 4. Give callers `x_1040823_mcp_now.user`, and target managers `x_1040823_mcp_now.admin`.
 5. Connect a client:
 
@@ -127,6 +130,22 @@ tables to build in. The agent account on the target needs `admin` (or delegated 
 on `rm_scrum_task`, rights to create and complete update sets, and write on its own `sys_user_preference` records.
 
 Connect at `…/mcp/<target>/dev`.
+
+## Set up chat
+
+1. Put the Anthropic API key in a **Connection & Credential alias** (an API Key credential with the key in its
+   `api_key` attribute) and pick that alias in **Chat API key (credential alias)** on each target record users may chat
+   with. Targets can share one alias or each use their own (for example, to bill production and sub-production chats to
+   different Anthropic workspaces). A target without one is listed on the chat page but can't start a chat; the MCP
+   endpoint doesn't use the field.
+2. Give users `x_1040823_mcp_now.chat`. They see the targets and profiles the target records allow (never `dev` on a
+   Production target).
+3. Optional properties: `chat_model` (default `claude-sonnet-5-6`), `chat_effort` (`medium`), `chat_max_tokens`,
+   `chat_max_iterations` (model calls per turn, 25), `chat_daily_token_cap` (per user; input + cache writes + output,
+   2,000,000), `chat_max_context_tokens` (400,000), `chat_api_timeout_ms` (300000).
+
+What users send and what the tools read on the target goes to the Anthropic API; the page says so. Every tool call is
+in the audit and transaction logs under the chatting user, with the chat turn's correlation id.
 
 ## Spike status
 

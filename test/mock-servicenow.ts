@@ -71,6 +71,7 @@ export const baseRow: TargetRow = {
     auth_mode: 'service',
     basic_profile: '11112222333344445555666677778888',
     oauth_profile: '',
+    chat_credential_alias: '',
     profiles: '',
     allowed_tables: '',
     denied_tables: '',

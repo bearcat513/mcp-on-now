@@ -29,6 +29,11 @@ describe('parseTarget', () => {
         expect(t.auth).toEqual({ type: 'basic', profileSysId: baseRow.basic_profile })
     })
 
+    test('the chat credential alias is optional: the MCP endpoint never needs it', () => {
+        expect(parse({}).chatCredentialAlias).toBe('')
+        expect(parse({ chat_credential_alias: ' ' + 'a'.repeat(32) + ' ' }).chatCredentialAlias).toBe('a'.repeat(32))
+    })
+
     test('an OAuth profile wins over Basic', () => {
         expect(parse({ oauth_profile: 'o'.repeat(32) }).auth.type).toBe('oauth2')
     })

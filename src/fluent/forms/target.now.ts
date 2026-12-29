@@ -29,6 +29,10 @@ export const x_1040823_mcp_now_target_form = Form({
                 },
                 {
                     layout: 'one-column',
+                    elements: [{ field: 'chat_credential_alias', type: 'table_field' }],
+                },
+                {
+                    layout: 'one-column',
                     elements: [
                         { field: 'profiles', type: 'table_field' },
                         { field: 'write_tools', type: 'table_field' },

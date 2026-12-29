@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposal, nothing built |
+| **Status** | Option A built on branch `add-chat-ui`; tested locally, not deployed (see [Implementation status](#implementation-status)) |
 | **Date** | 2026-12-29 |
 | **Baseline** | `d121ff4` + working tree (outbound.ts, Table Cleaner) |
-| **Companion docs** | [`README.md`](./README.md) · [`run-on-servicenow.md`](./run-on-servicenow.md) · [`recommendations.md`](./recommendations.md) |
+| **Companion docs** | [`README.md`](../README.md) · [`run-on-servicenow.md`](./run-on-servicenow.md) · [`recommendations.md`](./recommendations.md) |
 
 ## The idea
 
@@ -156,7 +156,7 @@ request to the model. The chat turns it into **enforcement**. That is a real gai
 | Setting | Value | Why |
 |---|---|---|
 | Endpoint | `POST https://api.anthropic.com/v1/messages`, headers `x-api-key`, `anthropic-version: 2023-06-01`, `content-type: application/json` | Raw HTTP from `RESTMessageV2` |
-| `model` | `claude-opus-5-6`, set per chat from a property (`x_1040823_mcp_now.chat_model`) | Current default. **Needs 30-day data retention on the Anthropic org.** Under zero data retention, use `claude-opus-5-5`. `claude-sonnet-5-6` is the cheaper option if cost matters more |
+| `model` | `claude-sonnet-5-6`, set per chat from a property (`x_1040823_mcp_now.chat_model`) | Current default; not a Covered Model, so it works under zero data retention. `claude-opus-5-5` also works under ZDR; `claude-opus-5-6` **needs 30-day data retention on the Anthropic org** |
 | `thinking` | Omit (adaptive is always on for this model) | `{type: "disabled"}` and `budget_tokens` return 400 |
 | `output_config.effort` | `medium` to start, set by a property | Default is `medium` on Opus 5.6. Test `high` on the dev profile |
 | `max_tokens` | ~16000 | Non-streaming request, see below |
@@ -185,7 +185,7 @@ Tool names (`sn_query`, `sn_dev_save_artifact`, …) are already valid.
 
 ### 7. The page
 
-A Fluent **UI Page** in the app (`src/fluent/ui/chat.now.ts` + a client bundle), linked from **MCP Control → Chat**:
+A Fluent **UI Page** in the app (`src/fluent/ui-pages/chat.now.ts` + a client bundle), linked from **MCP Control → Chat**:
 
 - Target / profile picker (from `GET /targets`), a "read only" or "writes on" badge, and **Production** shown clearly.
 - Message list with markdown rendering, collapsible tool-call cards (tool, arguments, short result, error kind),
@@ -232,9 +232,43 @@ A Service Portal widget or a UI Builder page would also work. A UI Page keeps it
 
 ## Open questions
 
-- Is a new `chat` role wanted, or is `x_1040823_mcp_now.user` enough?
-- Does the Anthropic org meet Opus 5.6's 30-day retention requirement, or should the default be `claude-opus-5-5`?
-- Should the `dev` profile be offered in chat at all? Its shared-context limit (one developer per target) is easier to
-  hit when more people can open a chat.
+Decided 2026-12-29: a new `x_1040823_mcp_now.chat` role (admin contains it); default model `claude-sonnet-5-6` (changed from `claude-opus-5-5`)
+(the org is treated as zero-data-retention); the `dev` profile is offered, with every write paused for approval;
+the page uses its own React components, not `@servicenow/react-components`.
+
 - Is option B (MCP connector, as one service account) worth offering as a lightweight "ask the instance" mode for
   read-only targets, alongside A?
+
+## Implementation status
+
+Built on `add-chat-ui`, all steps of the suggested order except the spike, which needs the deployed app and a key.
+`bun test` (221 tests), `bun run typecheck` and `npm run build` pass. Nothing has been deployed and no request has
+been sent to the Anthropic API.
+
+| Piece | Where |
+|---|---|
+| Request builder, response parser, error kinds | `src/server/chat/anthropic.ts` |
+| Turn loop (approvals, pause_turn, refusal, caps, ownership) | `src/server/chat/loop.ts` |
+| Tool definitions, approval rule, system prompt, setup fingerprint | `src/server/chat/tools.ts` |
+| Request parsing and the views the page renders | `src/server/chat/view.ts` |
+| Target/profile resolution shared with the MCP endpoint | `resolveTarget` in `src/server/config.ts` |
+| Script Includes | `McpChat` (REST routes), `McpChatWorker` (the turn), `McpChatStore` (tables), `McpAnthropicClient` (RESTMessageV2) |
+| Tables | `x_1040823_mcp_now_chat`, `_chat_message`, `_chat_call` (`src/fluent/tables/chat.now.ts`) |
+| Event + script action | `x_1040823_mcp_now.chat.turn` (`src/fluent/events/chat-turn.now.ts`) |
+| REST API | `/api/x_1040823_mcp_now/chat` (`src/fluent/api/chat.now.ts`) |
+| Page | `x_1040823_mcp_now_chat.do` (`src/fluent/ui-pages/chat.now.ts`, `src/client/`) |
+| Role, ACLs, menu, properties, Table Cleaner (chats kept 30 days after last update) | `src/fluent/security/`, `navigation.now.ts`, `properties.now.ts`, `table-cleaner.now.ts` |
+| Tests | `test/chat.test.ts` (loop and helpers), `test/chat-instance.test.ts` (Script Includes against an in-memory instance, `test/fake-glide.ts`), `test/markdown.test.ts`, `test/chat-ui.test.tsx` |
+
+To check on the instance after deploying (the spike):
+
+1. **API key access:** `sn_cc.StandardCredentialsProvider().getCredentialByAliasID(<alias sys_id>).getAttribute('api_key')`
+   from the app scope, with an API Key credential on the alias the target record names in `chat_credential_alias`
+   (a reference to `sys_alias`; one alias per target, replacing the earlier single `chat_credential_alias` property).
+2. **Outbound timeout:** a long turn on `api.anthropic.com` against `chat_api_timeout_ms` (default 300 s) and any
+   instance-wide outbound limit.
+3. **Event latency:** the delay between queueing `x_1040823_mcp_now.chat.turn` and the script action starting.
+4. **Large strings:** `content_json` and `result_text` are string columns of 4,000,000 characters; check what the
+   instance's database makes of them.
+5. **Role check:** the worker reads `sys_user_has_role` for the chat user from the app scope.
+6. **`gs.beginningOfToday()`** for the daily token cap, in the script action's (system) session.

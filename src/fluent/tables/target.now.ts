@@ -49,6 +49,8 @@ export const x_1040823_mcp_now_target = Table({
         }),
         basic_profile: ReferenceColumn({ label: 'Basic auth profile', referenceTable: 'sys_auth_profile_basic' }),
         oauth_profile: ReferenceColumn({ label: 'OAuth profile (wins over Basic)', referenceTable: 'oauth_entity_profile' }),
+        // The Anthropic API key for chats with this target: an alias with an API Key credential (attribute api_key).
+        chat_credential_alias: ReferenceColumn({ label: 'Chat API key (credential alias)', referenceTable: 'sys_alias' }),
         profiles: StringColumn({ label: 'Profiles served (empty = all)', maxLength: 200 }),
         read_only: BooleanColumn({ label: 'Read only', default: true }),
         write_tools: StringColumn({ label: 'Write tools (generic, comments, approvals, development)', maxLength: 200 }),

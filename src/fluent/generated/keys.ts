@@ -25,9 +25,122 @@ declare global {
                         table: 'sys_module'
                         id: 'a4f939336c8345d499bf4cdbf2cc6624'
                     }
+                    'chat-api': {
+                        table: 'sys_ws_definition'
+                        id: '32c6f6ce2b9d4736a190be35fe5b2876'
+                    }
+                    'chat-api-timeout-ms': {
+                        table: 'sys_properties'
+                        id: '7bf40bd977aa44aca37d29a74c570d04'
+                    }
+                    'chat-approval': {
+                        table: 'sys_ws_operation'
+                        id: '33a7f77ecbb14e65b253d4badeed489e'
+                    }
+                    'chat-call-delete-acl': {
+                        table: 'sys_security_acl'
+                        id: '8c0bf2b73b1848c8a2bcf7d6a4e6e23a'
+                    }
+                    'chat-call-read-acl': {
+                        table: 'sys_security_acl'
+                        id: 'c158ea0d792343649bafe91162eed6e3'
+                    }
+                    'chat-cancel': {
+                        table: 'sys_ws_operation'
+                        id: 'd7117f30f5b346418cbf20cc9d278175'
+                    }
+                    'chat-create': {
+                        table: 'sys_ws_operation'
+                        id: '21135445607f4bcc873e1ab0b29de8aa'
+                    }
+                    'chat-credential-alias': {
+                        table: 'sys_properties'
+                        id: 'ba73098e71d5441b86e022adfd8c3e31'
+                        deleted: true
+                    }
+                    'chat-daily-token-cap': {
+                        table: 'sys_properties'
+                        id: '535dc9fc41024e28a7f59e27b4356061'
+                    }
+                    'chat-delete-acl': {
+                        table: 'sys_security_acl'
+                        id: '87e81e611d7d4a0aa048a9b5807f1999'
+                    }
+                    'chat-effort': {
+                        table: 'sys_properties'
+                        id: '6b439e58996246e6b05739eedfd85aa7'
+                    }
+                    'chat-endpoint-acl': {
+                        table: 'sys_security_acl'
+                        id: '684941fc1a854d0fbb6f941b382f6035'
+                    }
+                    'chat-get': {
+                        table: 'sys_ws_operation'
+                        id: '3255ae6701c94fbc9074ed48f28dfcbb'
+                    }
+                    'chat-list': {
+                        table: 'sys_ws_operation'
+                        id: 'f3eca80917994a5cbccd768efcd04c33'
+                    }
+                    'chat-max-context-tokens': {
+                        table: 'sys_properties'
+                        id: '5542081068f547e1b6ee7f60eaadee81'
+                    }
+                    'chat-max-iterations': {
+                        table: 'sys_properties'
+                        id: 'c374cd1040cc4ae788689f7df806c1be'
+                    }
+                    'chat-max-tokens': {
+                        table: 'sys_properties'
+                        id: '90a8172e89994c4f9d7aaad2837f2617'
+                    }
+                    'chat-message': {
+                        table: 'sys_ws_operation'
+                        id: '9dd7ccc101be41449672f4cf0314d912'
+                    }
+                    'chat-message-delete-acl': {
+                        table: 'sys_security_acl'
+                        id: '614b5da880f74889addb4be462f99a0f'
+                    }
+                    'chat-message-read-acl': {
+                        table: 'sys_security_acl'
+                        id: '78dd337e7860440e81fea53ccb066c1b'
+                    }
+                    'chat-model': {
+                        table: 'sys_properties'
+                        id: 'e278119e534a4851bc0f57f00659a9c3'
+                    }
+                    'chat-read-own-acl': {
+                        table: 'sys_security_acl'
+                        id: '097d4675de624833acc4f1ae856275b6'
+                    }
+                    'chat-retry': {
+                        table: 'sys_ws_operation'
+                        id: '9b5ecd13cf814a15823350787feee95f'
+                    }
+                    'chat-targets': {
+                        table: 'sys_ws_operation'
+                        id: '1fc0bedaa3194a0b81c0b771d011f190'
+                    }
+                    'chat-title': {
+                        table: 'sys_ws_operation'
+                        id: '3966d37f78fc448cb129b64bd8767a88'
+                    }
+                    'chat-turn-action': {
+                        table: 'sysevent_script_action'
+                        id: '15c333f9fa0c4a3688b4af1d10f4738a'
+                    }
+                    'chat-turn-event': {
+                        table: 'sysevent_register'
+                        id: 'f77eff158adf450a96864009befa4d9f'
+                    }
                     'cleaner-audit': {
                         table: 'sys_auto_flush'
                         id: '64d64a3025454f5eb184b2f5968eaf76'
+                    }
+                    'cleaner-chat': {
+                        table: 'sys_auto_flush'
+                        id: '608c0665e30749cba120a24bb8038e6a'
                     }
                     'cleaner-transaction': {
                         table: 'sys_auto_flush'
@@ -53,6 +166,14 @@ declare global {
                         table: 'sys_app_module'
                         id: '33b6e1e1676d4578b019ab125bf2ee10'
                     }
+                    'mcp-module-chat': {
+                        table: 'sys_app_module'
+                        id: 'bbb22a12cb254300af721824a4340ed3'
+                    }
+                    'mcp-module-chats': {
+                        table: 'sys_app_module'
+                        id: 'c95b2fbc080a459994a6e20604e77f82'
+                    }
                     'mcp-module-targets': {
                         table: 'sys_app_module'
                         id: '9c17d3f08abd4ccc8f1575fb1e8d1921'
@@ -73,9 +194,25 @@ declare global {
                         table: 'sys_properties'
                         id: '72407f08ee064672aa3ad3e6d5b3bc09'
                     }
+                    'si-mcp-anthropic-client': {
+                        table: 'sys_script_include'
+                        id: '9683fc42ea804ea1983e3c757472726e'
+                    }
                     'si-mcp-audit-log': {
                         table: 'sys_script_include'
                         id: 'bef3404b35e342a7b987eac83e8cf4d5'
+                    }
+                    'si-mcp-chat': {
+                        table: 'sys_script_include'
+                        id: '30f7a0b4837e45818dae2d4c253927c9'
+                    }
+                    'si-mcp-chat-store': {
+                        table: 'sys_script_include'
+                        id: 'b27363b503214acbbdae79f983cd0fd9'
+                    }
+                    'si-mcp-chat-worker': {
+                        table: 'sys_script_include'
+                        id: 'fbbff2bc58504306860176ac4c51fb43'
                     }
                     'si-mcp-handler': {
                         table: 'sys_script_include'
@@ -104,6 +241,22 @@ declare global {
                     src_server_bridge_ts: {
                         table: 'sys_module'
                         id: '0b469d199066425dbcd2ec69f12187aa'
+                    }
+                    src_server_chat_anthropic_ts: {
+                        table: 'sys_module'
+                        id: '43afa09adfc142ba8d2dbd281ed7a6a8'
+                    }
+                    src_server_chat_loop_ts: {
+                        table: 'sys_module'
+                        id: '4981ba52832d4c25aace893f4e2a2495'
+                    }
+                    src_server_chat_tools_ts: {
+                        table: 'sys_module'
+                        id: '0b8601b6c9734eba98825e62f223bf14'
+                    }
+                    src_server_chat_view_ts: {
+                        table: 'sys_module'
+                        id: '0cb042ebb0ce42d2bef38490173354ea'
                     }
                     src_server_config_ts: {
                         table: 'sys_module'
@@ -294,11 +447,32 @@ declare global {
                 }
                 composite: [
                     {
+                        table: 'sys_security_acl_role'
+                        id: '02519f1ac0bd4de9965f61b514f79b5f'
+                        key: {
+                            sys_security_acl: 'c158ea0d792343649bafe91162eed6e3'
+                            sys_user_role: {
+                                id: '3f2cc2a03b3043fa9d49b4e1e013eddd'
+                                key: {
+                                    name: 'x_1040823_mcp_now.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '03a2939fa158480f867557dd7ba1e03c'
                         key: {
                             name: 'x_1040823_mcp_now_target'
                             element: 'denied_fields'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '04a3f27cefea4c339b953dc0301596c7'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'cache_read_tokens'
                         }
                     },
                     {
@@ -337,6 +511,14 @@ declare global {
                     },
                     {
                         table: 'sys_dictionary'
+                        id: '09c4b88ce77f410db641aece5597baa7'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decision'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
                         id: '0b121ee530134aff8732388ddea7c481'
                         key: {
                             name: 'x_1040823_mcp_now_target'
@@ -346,6 +528,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '0b5e25dc5f934d71a19250269b0641f4'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -382,6 +565,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '0d8bdf646fa84f3094903d57363c3090'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -399,6 +583,15 @@ declare global {
                             }
                             element: 'denied_fields'
                             position: '19'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '0e5e222eaa514cf09e676436dffee03c'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'input_tokens'
+                            language: 'en'
                         }
                     },
                     {
@@ -433,8 +626,20 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '122f7550c6e34836af86de941b626493'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'state'
+                            value: 'running'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '142245c5c72b4339b244bf3465ae963f'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -452,6 +657,14 @@ declare global {
                             }
                             element: 'profiles'
                             position: '14'
+                        }
+                    },
+                    {
+                        table: 'sys_index'
+                        id: '1473795117044c1a8e5f132f53a9055f'
+                        key: {
+                            logical_table_name: 'x_1040823_mcp_now_chat_message'
+                            col_name_string: 'chat'
                         }
                     },
                     {
@@ -501,10 +714,27 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '167642e739eb49c69f8633436257b065'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'output_tokens'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'ua_table_licensing_config'
                         id: '16a71874a983468b939ca6a0a655a450'
                         key: {
                             name: 'x_1040823_mcp_now_audit'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '18a9ee290ea84f34b685761d48b35bdd'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'last_correlation_id'
                         }
                     },
                     {
@@ -551,11 +781,45 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '1e9d4ca0f1a047ed89e458aed0aafa28'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'audit'
+                        }
+                    },
+                    {
+                        table: 'sys_choice_set'
+                        id: '1f1e826a842546c5be03897b48e931b5'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'state'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '1fba9a1347f440ffbf00d742743f7562'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'tool_use_id'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_choice_set'
                         id: '207d82ac21e0419882ddeedebdff4621'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'request_kind'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '20b17d5d239249a8826a7261300307ec'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'content_json'
+                            language: 'en'
                         }
                     },
                     {
@@ -581,6 +845,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_glider_source_artifact'
+                        id: '218a2850f9e746faab133135d70653e2'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat.do - BYOUI Files'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '21a68aa4451e4dabbbd4d8a697c7065e'
                         key: {
@@ -595,6 +866,14 @@ declare global {
                         key: {
                             id: 'fd1db0c2d2d646e4a97ac8380bd4db46'
                             table: 'sys_script_include'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '234f308bae5e4320a9b8477529675fb4'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'cache_write_tokens'
                         }
                     },
                     {
@@ -613,6 +892,14 @@ declare global {
                             name: 'x_1040823_mcp_now_target'
                             element: 'url'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '27965f87355040c7ae62d0275cba7f0f'
+                        key: {
+                            name: 'x_1040823_mcp_now_target'
+                            element: 'chat_credential_alias'
                         }
                     },
                     {
@@ -658,6 +945,15 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'error_message'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '2d3497350f1a48b98e2bb035d4f7f5dc'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'chat'
+                            language: 'en'
                         }
                     },
                     {
@@ -732,6 +1028,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '320daf6400b84c629455b7548c8bcafb'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'order'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '3326bdb20c384d38ac2ebe2122178ad5'
                         key: {
@@ -760,11 +1064,67 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '352fd0f3a4c14454b995a43005b8992e'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'sequence'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '36255b482de940ab85c6306aad813c54'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'profiles'
+                            position: '15'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '3749914efa494e93b302eb8e97314b29'
                         key: {
                             name: 'x_1040823_mcp_now_audit'
                             element: 'ms'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '386befda909b4bb58a3969f1922199c2'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '390d7047f6594970b01cd9e1c3967d35'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'user'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '394867fb52ae456397c2f674b8e48a66'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'notice'
+                            language: 'en'
                         }
                     },
                     {
@@ -803,6 +1163,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'ua_table_licensing_config'
+                        id: '3b3403d2ad0c4210a254eb91d42497ab'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '3bcb5925607d4265bd69933aba8e5d33'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decided_at'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '3bfe82686e0847f79a691f37bb88486e'
                         key: {
@@ -825,6 +1200,22 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_db_object'
+                        id: '3dfafb806af14520a658f1aec78489d1'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '3e5978c688c745f3a515f2bc236379fd'
+                        key: {
+                            name: 'x_1040823_mcp_now_target'
+                            element: 'chat_credential_alias'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '3f193573159b4213a241a9c15cbb94d0'
                         key: {
@@ -837,6 +1228,39 @@ declare global {
                         id: '3f2cc2a03b3043fa9d49b4e1e013eddd'
                         key: {
                             name: 'x_1040823_mcp_now.admin'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '4398728901364d5ca7deb3e105bd7116'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decision'
+                            value: 'approved'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '44b9863129a94b53929c3e0245f7b88e'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'write_tools'
+                            position: '16'
                         }
                     },
                     {
@@ -853,8 +1277,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '459b22cd38a0430a9b0729aaa34aefb8'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'tool'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '459b378f6137435d88e80a86ba95a66d'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -875,11 +1308,33 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '45acd5d3dc034b529e96dda12d3c0841'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'state'
+                            value: 'idle'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '46df23e90199455399396ebdfd91d506'
                         key: {
                             name: 'x_1040823_mcp_now_target'
                             element: 'write_tools'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '470c9a9557ab42aa8fa8e38d2ca48398'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decision'
+                            value: 'rejected'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -893,6 +1348,22 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: '485c1063555e48838d3a1236efcbc74f'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'audit'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_page'
+                        id: '4928c97903a549ecbbd25261aa127155'
+                        key: {
+                            endpoint: 'x_1040823_mcp_now_chat.do'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: '49b3c972e40e4ae19fc6ff5f1b7bea69'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
@@ -901,11 +1372,30 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '49d4cf41213e44068fbd13de98e1920c'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'state'
+                            value: 'awaiting_approval'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '4bd4a96444e54478b4759d8decaf7153'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'sequence'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '4c5a2b1a1841437280506e9fa9e03108'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'response_id'
                         }
                     },
                     {
@@ -940,6 +1430,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'ua_table_licensing_config'
+                        id: '4f08a686e9eb497ca3f886c5b7b08e2b'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '4fe3a7da4dae45cc8ad2d5ce11c03205'
                         key: {
@@ -962,6 +1459,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_db_object'
+                        id: '50d748c422e042798a06661e49435c9a'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '51315426703a458f8d6361b95860ab4e'
                         key: {
@@ -971,11 +1475,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_glider_source_artifact_m2m'
+                        id: '5257f4f8cb294b6f85ec53019d133781'
+                        key: {
+                            application_file: '4928c97903a549ecbbd25261aa127155'
+                            source_artifact: '218a2850f9e746faab133135d70653e2'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '5443ccb147ce4805969ef45242c2c51d'
                         key: {
                             name: 'x_1040823_mcp_now_audit'
                             element: 'user'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '54b19f0e9f9343e985705b13f0a9ef46'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'cache_write_tokens'
                             language: 'en'
                         }
                     },
@@ -1009,6 +1530,37 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '5846d54345264424a098011acb1e8146'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'denied_fields'
+                            position: '20'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '59e8f18fc18e4d6d9c966d783df7410b'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decision'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '5a17d77a63fc494ba139f5d9bda16f66'
                         key: {
@@ -1026,10 +1578,74 @@ declare global {
                     },
                     {
                         table: 'sys_dictionary'
+                        id: '5e51ca6273864aabaeee5b141b841190'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'correlation_id'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '5f4ebd095fc94d1697cd8bb5c4f9eb4c'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'correlation_id'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '60dcd04b7aa74c2eace53671d5c31149'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'cache_write_tokens'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '60fa708c575f4e1e93f22c7d3c23b523'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'model'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '61f21175c55d4462b6c7aedd971b4117'
+                        key: {
+                            sys_security_acl: '614b5da880f74889addb4be462f99a0f'
+                            sys_user_role: {
+                                id: '3f2cc2a03b3043fa9d49b4e1e013eddd'
+                                key: {
+                                    name: 'x_1040823_mcp_now.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: '620fe908b9a049c18cd0584764327bad'
+                        key: {
+                            id: '30f7a0b4837e45818dae2d4c253927c9'
+                            table: 'sys_script_include'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
                         id: '62a7565f5c8f481dae5ff26f6e697a46'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'request_bytes'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '62b83b3fd107491384454e1ce47a80c4'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'is_error'
+                            language: 'en'
                         }
                     },
                     {
@@ -1038,6 +1654,22 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_audit'
                             element: 'correlation_id'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '6411b132767b4fc7a8b203b17a768c5d'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'input_json'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '659a60a47cbf454686379342e547ea78'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'profile'
                         }
                     },
                     {
@@ -1050,11 +1682,38 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '6714b72c672449d69a7eb34ec1ace720'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'target'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '673f3d09026e4835ae1b0f311649ec58'
                         key: {
                             name: 'x_1040823_mcp_now_target'
                             element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '6875791209c146b8966955796e92bf64'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'output_tokens'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '68f008b94d544859a202053a643cd8ec'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'NULL'
+                            language: 'en'
                         }
                     },
                     {
@@ -1089,6 +1748,32 @@ declare global {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'NULL'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '6dd6c79cdb954591bc17dae76d98c2b7'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'state'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '70b4110d1cbf452a97cb57b6f97e6365'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'cache_read_tokens'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '70e1417e2c1e459ea48b6f7aceed59ee'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'cache_read_tokens'
                         }
                     },
                     {
@@ -1141,11 +1826,57 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '73daea9bd58945b8a7b3438f8d1fc002'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decision'
+                            value: 'cancelled'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '764820019b3644b3ac582dff78e5867b'
                         key: {
                             name: 'x_1040823_mcp_now_audit'
                             element: 'tool'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_choice_set'
+                        id: '76d160e14b1f4bf3ba49e7799faea78a'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decision'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '7786b8dbecce4a18a517d63e9270e1e8'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'response_id'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '79746a9c010548c7a5bc1cbe1a2e9986'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'role'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '79abe9289a0847c0928121b079cee60a'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'chat'
                             language: 'en'
                         }
                     },
@@ -1158,10 +1889,53 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '7c170a5e723c4480861ed42eb3c8678a'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'is_error'
+                        }
+                    },
+                    {
                         table: 'sys_db_object'
                         id: '7c3fbd85fb984312ae6ee6658bfc08aa'
                         key: {
                             name: 'x_1040823_mcp_now_target'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '7c527abef37f409ea63ba0aac0582f21'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'run_token'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '7c95dd4d0bad4b1c9bbbfb428b2fc18b'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'result_text'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '7cfbe78e741348958a77d777dbe25445'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'result_text'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '7e740b0bba4248c294709a4c0dd1bb58'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'needs_approval'
+                            language: 'en'
                         }
                     },
                     {
@@ -1196,6 +1970,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '83e813a6079a465e91cadd0b20c51150'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'state'
+                            value: 'error'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '8467a72777a24273ac0b02d229a55bb0'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decision'
+                            value: 'pending'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '86608b889fae4a5b9c67e2c00d2e7528'
                         key: {
@@ -1219,11 +2015,58 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '8996b80ba4bc43aab12b253044352da2'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'tool_use_id'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '89a4465463f04651b6aa8fb2257388ef'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'target'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '89b43c85762f4490aa5fcbaa29eb53f0'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'tool'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '8b728372e4b54af69a83ffc06b8fdac4'
+                        key: {
+                            sys_security_acl: '78dd337e7860440e81fea53ccb066c1b'
+                            sys_user_role: {
+                                id: '3f2cc2a03b3043fa9d49b4e1e013eddd'
+                                key: {
+                                    name: 'x_1040823_mcp_now.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '8c43761e808049d0acf7540bfa3130da'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'error_message'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '8c552a1dacc64b43a878519324c15e7b'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'NULL'
                             language: 'en'
                         }
                     },
@@ -1241,6 +2084,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_index'
+                        id: '8d0eaed3e30740028ca78c143bfecdd5'
+                        key: {
+                            logical_table_name: 'x_1040823_mcp_now_chat_call'
+                            col_name_string: 'chat'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '8d5c2e7718544a1bba85cff264eb54bf'
                         key: {
@@ -1251,6 +2102,23 @@ declare global {
                                     name: 'x_1040823_mcp_now.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_choice_set'
+                        id: '8e011bca8da849fca6059a8ec16a70f6'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'role'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '9001d6f29bae40c3ac821a6372206e5d'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'NULL'
+                            language: 'en'
                         }
                     },
                     {
@@ -1288,6 +2156,26 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '9408f5434c5944149539f79b49908456'
+                        key: {
+                            sys_security_acl: '8c0bf2b73b1848c8a2bcf7d6a4e6e23a'
+                            sys_user_role: {
+                                id: '3f2cc2a03b3043fa9d49b4e1e013eddd'
+                                key: {
+                                    name: 'x_1040823_mcp_now.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_user_role'
+                        id: '9493b33ba6ae4477ade9a6ad4b265950'
+                        key: {
+                            name: 'x_1040823_mcp_now.chat'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '94e5ebddb4084751879c0eb23ecc8626'
                         key: {
@@ -1302,6 +2190,15 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_target'
                             element: 'environment'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '96324f767c30469889a59c62a81ef0fc'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'input_json'
+                            language: 'en'
                         }
                     },
                     {
@@ -1326,6 +2223,23 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'profile'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '98b522a3bc124273913e0d4a6cfd50ca'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'model'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '9a643e16b24b4e6b8d04a5982a8c84db'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'stop_reason'
                             language: 'en'
                         }
                     },
@@ -1358,6 +2272,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '9b8cad80f7e5420cb6758f02dd2289ad'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'message'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '9b8d41aebd96495a8919208ba324a11f'
                         key: {
@@ -1372,6 +2295,17 @@ declare global {
                             name: 'x_1040823_mcp_now_target'
                             element: 'environment'
                             value: 'test'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '9e08e4803e254cffbd0d3bcb5bd72416'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'role'
+                            value: 'user'
                             language: 'en'
                             dependent_value: 'NULL'
                         }
@@ -1403,12 +2337,37 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'a12a9fb475cb4f9090eb5acd4c2c15e9'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'model'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'a1c68e093b5b4f51aac4271adca423fb'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'target_url'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'a34d59f2a71c4d04b4e5c6708b05ef60'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'user'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'a36cef35e7aa4b408aa53f50d5b5d74c'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'needs_approval'
                         }
                     },
                     {
@@ -1436,11 +2395,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'a61166e90a1b477bbeec4a9476a57f75'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'setup_fingerprint'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_es_latest_script'
                         id: 'a64baeeabbb84e3f8a5768c0809a961c'
                         key: {
                             id: 'b8f6da6605ba4bdd8d1bbda5b6e621fb'
                             table: 'sys_script_include'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'a64e3e6d483c47a98705086b8f84a78d'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'NULL'
                         }
                     },
                     {
@@ -1469,11 +2445,27 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'a95e9526ca014503b28427c68cb2bc91'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'state'
+                        }
+                    },
+                    {
                         table: 'sys_index'
                         id: 'aa6c32048ad04e249b3fbe138c1c9bf9'
                         key: {
                             logical_table_name: 'x_1040823_mcp_now_transaction'
                             col_name_string: 'sys_created_on'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'abbf7e7022774f3b800f26ded9776948'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'input_tokens'
                         }
                     },
                     {
@@ -1483,6 +2475,28 @@ declare global {
                             name: 'x_1040823_mcp_now_target'
                             element: 'environment'
                             value: 'production'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'acc6de40a59145a5b05e689afeeecaa7'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'role'
+                            value: 'notice'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'ad9ee52a90cc42e8aed84fc657260dbd'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decision'
+                            value: 'auto'
                             language: 'en'
                             dependent_value: 'NULL'
                         }
@@ -1508,6 +2522,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: 'b03e866a8f034a35b144573d5b872e61'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'writable_tables'
+                            position: '19'
+                        }
+                    },
+                    {
                         table: 'sys_index'
                         id: 'b0635463b77741ef90df3322e01e9fc7'
                         key: {
@@ -1525,6 +2561,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'b0eb393107d34e5c88320b9d2c7a7ee4'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'output_tokens'
+                        }
+                    },
+                    {
                         table: 'sys_es_latest_script'
                         id: 'b1264228c4f047df9747de9ff67e5d6a'
                         key: {
@@ -1539,6 +2583,14 @@ declare global {
                             name: 'x_1040823_mcp_now_audit'
                             element: 'profile'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'b2abe32227bc4a869c0434d65cdb9843'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'setup_fingerprint'
                         }
                     },
                     {
@@ -1567,6 +2619,22 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'b43fd448b5b14fa2b1678ba2fe93a0db'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'notice'
+                        }
+                    },
+                    {
+                        table: 'sn_glider_source_artifact_m2m'
+                        id: 'b57630de2db643169f3433243248331c'
+                        key: {
+                            application_file: 'd352c188c85a4fcdaf70c81a2620e7eb'
+                            source_artifact: '218a2850f9e746faab133135d70653e2'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'b7350b10c0f74bc488e84e51b60801f7'
                         key: {
@@ -1591,6 +2659,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'b87c83c05c624632827ab71813286b09'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -1608,6 +2677,15 @@ declare global {
                             }
                             element: 'denied_tables'
                             position: '17'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'b913197033af468caba6b998abf5491b'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'profile'
+                            language: 'en'
                         }
                     },
                     {
@@ -1634,6 +2712,15 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'ba827cfa30fb4c70ba5b731d7a3e4cca'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'input_tokens'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'bab04f871acd4d728ffaf8120fe9a42d'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
@@ -1647,6 +2734,27 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_audit'
                             element: 'request_id'
+                        }
+                    },
+                    {
+                        table: 'sys_index'
+                        id: 'bd25b99ec78542d8beccdc67ab12c2b2'
+                        key: {
+                            logical_table_name: 'x_1040823_mcp_now_chat'
+                            col_name_string: 'user'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'bd393a2af1264e23bfd5dd6b232f96bb'
+                        key: {
+                            sys_security_acl: '684941fc1a854d0fbb6f941b382f6035'
+                            sys_user_role: {
+                                id: '9493b33ba6ae4477ade9a6ad4b265950'
+                                key: {
+                                    name: 'x_1040823_mcp_now.chat'
+                                }
+                            }
                         }
                     },
                     {
@@ -1688,6 +2796,39 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: 'bf01d2651725492aa80aec8af44ee792'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'role'
+                            value: 'assistant'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'bf1a1fd2aee64ad184b0f5ed0f0251c3'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'chat_credential_alias'
+                            position: '14'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'c00add9b2907441aab60851e5b3eb0d0'
                         key: {
@@ -1721,6 +2862,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'c3c638940736431f9994b6b34bb01a8f'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -1741,12 +2883,36 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'c54111268cdb47f2ae7228d9bcd1ceae'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'title'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'c5bb424e37124b2fa223bfa591c132e9'
                         key: {
                             name: 'x_1040823_mcp_now_target'
                             element: 'write_tools'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: 'c5bcd008fcab4f169db934336888e8c0'
+                        key: {
+                            id: '9683fc42ea804ea1983e3c757472726e'
+                            table: 'sys_script_include'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'c60f0cf14e4e479a9365511b09d1cfa8'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'done'
                         }
                     },
                     {
@@ -1763,6 +2929,30 @@ declare global {
                         key: {
                             logical_table_name: 'x_1040823_mcp_now_audit'
                             col_name_string: 'sys_created_on'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'c79f0038c94c412785ef3da506e1d149'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'c7f7d82c1db64d0c82a5f9d0cf4c8bf1'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'content_json'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'c85811d8a63b40898bb4ff209e8cad66'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'stop_reason'
                         }
                     },
                     {
@@ -1796,10 +2986,35 @@ declare global {
                     },
                     {
                         table: 'sys_dictionary'
+                        id: 'ca09fa2312904c2f87de1b2ca5bf719c'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'sequence'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
                         id: 'ca2510f0e1a64a54bd82d91ab7e93723'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'tool'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'ca4907c89c2342d495f40738122e7474'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'last_context_tokens'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'ca96f60658394c9ea53ea9cef76e0570'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'output_tokens'
                         }
                     },
                     {
@@ -1809,6 +3024,36 @@ declare global {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'params'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'cd7314a42a0a4c1782c0bae4743c74a5'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'allowed_tables'
+                            position: '17'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'cdd7e431523040c3b76d8da548b14d84'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'last_context_tokens'
                         }
                     },
                     {
@@ -1826,6 +3071,14 @@ declare global {
                             name: 'x_1040823_mcp_now_target'
                             element: 'NULL'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: 'ceba814f53d1493fbeffb1f5c25eaeff'
+                        key: {
+                            id: 'b27363b503214acbbdae79f983cd0fd9'
+                            table: 'sys_script_include'
                         }
                     },
                     {
@@ -1860,11 +3113,63 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'd13da5fcd4184a7d9dcd29906204dad7'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'cache_read_tokens'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'd21c9f74a9044684be8d4d0b2ce1331a'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decided_by'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ux_lib_asset'
+                        id: 'd352c188c85a4fcdaf70c81a2620e7eb'
+                        key: {
+                            name: 'x_1040823_mcp_now/main'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'd3c41635bee948cf9a76ac07c5bf513e'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'title'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'd4105d46415b4db698f164b8c0572188'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'ms'
+                        }
+                    },
+                    {
+                        table: 'sys_user_role_contains'
+                        id: 'd428aa4428d6484cb6b4492677dafee4'
+                        key: {
+                            role: {
+                                id: '3f2cc2a03b3043fa9d49b4e1e013eddd'
+                                key: {
+                                    name: 'x_1040823_mcp_now.admin'
+                                }
+                            }
+                            contains: {
+                                id: '9493b33ba6ae4477ade9a6ad4b265950'
+                                key: {
+                                    name: 'x_1040823_mcp_now.chat'
+                                }
+                            }
                         }
                     },
                     {
@@ -1888,11 +3193,36 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'd807860937ee4c6087e390409e9bc0a5'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'model'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'd84278d4ed0b41e6963faeb92e60b71a'
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'ms'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'd8524084372746aa8e651f3e28f45308'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'done'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ux_lib_asset'
+                        id: 'd943aed3a2fa4ac48bceebac4962b2f2'
+                        key: {
+                            name: 'x_1040823_mcp_now/main.js.map'
                         }
                     },
                     {
@@ -1918,6 +3248,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'dae8f9b7e4f24003b92a3dabee8341a9'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decided_at'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'dbd45d2de22245678a2f6c40ac5ccb1a'
                         key: {
@@ -1937,6 +3276,14 @@ declare global {
                             }
                             element: 'name'
                             position: '1'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'dc3ccdc0ecba4cc1b6d46f6a2934a361'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'chat'
                         }
                     },
                     {
@@ -1970,6 +3317,14 @@ declare global {
                             name: 'x_1040823_mcp_now_target'
                             element: 'environment'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'dec4daa48423405c81371329bfea4713'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'message'
                         }
                     },
                     {
@@ -2017,11 +3372,33 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'e2abc46e7a1344f1870cd5efb084af6a'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'last_correlation_id'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'e4c2815e314149288ed6578ecb3b6362'
                         key: {
                             name: 'x_1040823_mcp_now_audit'
                             element: 'sn_status'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'e5921b8f9cee4b78882e0b66f789c452'
+                        key: {
+                            sys_security_acl: '87e81e611d7d4a0aa048a9b5807f1999'
+                            sys_user_role: {
+                                id: '3f2cc2a03b3043fa9d49b4e1e013eddd'
+                                key: {
+                                    name: 'x_1040823_mcp_now.admin'
+                                }
+                            }
                         }
                     },
                     {
@@ -2047,6 +3424,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'e6d6f8d591f54999a8b306d2fada7315'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'cache_write_tokens'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'e6e1071ee3f3487087c9deb9ac03db1b'
                         key: {
@@ -2069,6 +3455,29 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_es_latest_script'
+                        id: 'e7136184038145d49f58815b6678262b'
+                        key: {
+                            id: '15c333f9fa0c4a3688b4af1d10f4738a'
+                            table: 'sysevent_script_action'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'e82c5e1c3fc647709b2d9b0066a2e6c1'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'input_tokens'
+                        }
+                    },
+                    {
+                        table: 'sys_db_object'
+                        id: 'e90c128fa8bd4a3e88de9e44f21232fb'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'e90fcf9fd35846408f4f770028ea5445'
                         key: {
@@ -2086,10 +3495,26 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'e9557950de544323b18fa3cd52ff2c5e'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'chat'
+                        }
+                    },
+                    {
                         table: 'sys_db_object'
                         id: 'e9e3bccb42304d7a8a6418a15700aefc'
                         key: {
                             name: 'x_1040823_mcp_now_audit'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'ec9c2bd9dee24b5e9b80b3e0642949a4'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_message'
+                            element: 'role'
                         }
                     },
                     {
@@ -2109,6 +3534,30 @@ declare global {
                             value: 'POST'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'eea6b6858924470c9d88f8dbaa6e639c'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                            element: 'run_token'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'ef0e28ea2f084262a40380b062b3e83f'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'decided_by'
+                        }
+                    },
+                    {
+                        table: 'sn_glider_source_artifact_m2m'
+                        id: 'ef372ba9bcf146069d246a0e68636c67'
+                        key: {
+                            application_file: 'd943aed3a2fa4ac48bceebac4962b2f2'
+                            source_artifact: '218a2850f9e746faab133135d70653e2'
                         }
                     },
                     {
@@ -2149,6 +3598,28 @@ declare global {
                                         }
                                     }
                                     sys_domain: 'global'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'f2ab12e06b1846b98e5bbc03d2c57f13'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat_call'
+                            element: 'order'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'f6146402e4924c999d7e177f603f6f91'
+                        key: {
+                            sys_security_acl: '097d4675de624833acc4f1ae856275b6'
+                            sys_user_role: {
+                                id: '9493b33ba6ae4477ade9a6ad4b265950'
+                                key: {
+                                    name: 'x_1040823_mcp_now.chat'
                                 }
                             }
                         }
@@ -2196,12 +3667,49 @@ declare global {
                         }
                     },
                     {
+                        table: 'ua_table_licensing_config'
+                        id: 'fcf82193c26a4e85bc46d9abadb2ad54'
+                        key: {
+                            name: 'x_1040823_mcp_now_chat'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'fe5f4a1f7ac24c1093cb16b4c84617da'
                         key: {
                             name: 'x_1040823_mcp_now_audit'
                             element: 'ms'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'fe943110c8314e8281b349d7347f3d51'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'denied_tables'
+                            position: '18'
+                        }
+                    },
+                    {
+                        table: 'sys_es_latest_script'
+                        id: 'ff4501191f4146d19aa6ca2bef901eaf'
+                        key: {
+                            id: 'fbbff2bc58504306860176ac4c51fb43'
+                            table: 'sys_script_include'
                         }
                     },
                 ]

@@ -12,11 +12,17 @@
         "transform": "now-sdk transform",
         "types": "now-sdk dependencies",
         "test": "bun test",
-        "typecheck": "tsc -p src/server/tsconfig.json --noEmit"
+        "typecheck": "tsc -p src/server/tsconfig.json --noEmit && tsc -p src/client/tsconfig.json"
     },
     "devDependencies": {
-        "@servicenow/sdk": "4.15.0",
         "@servicenow/glide": "27.0.5",
+        "@servicenow/sdk": "4.15.0",
+        "@types/react": "18.3.12",
+        "@types/react-dom": "18.3.1",
         "typescript": "5.5.4"
+    },
+    "dependencies": {
+        "react": "18.2.0",
+        "react-dom": "18.2.0"
     }
 }

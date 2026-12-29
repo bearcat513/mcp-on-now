@@ -61,3 +61,35 @@ export const McpTransactionLog = ScriptInclude({
     description: 'Writes x_1040823_mcp_now_transaction rows: one per HTTP exchange with a target.',
     $meta: { useEsLatest: true },
 })
+
+export const McpChat = ScriptInclude({
+    $id: Now.ID['si-mcp-chat'],
+    name: 'McpChat',
+    script: Now.include('../../script-includes/mcp-chat.js'),
+    description: "The chat page's REST API: targets, chats, messages, approvals, cancel. Queues the chat turn event.",
+    $meta: { useEsLatest: true },
+})
+
+export const McpChatStore = ScriptInclude({
+    $id: Now.ID['si-mcp-chat-store'],
+    name: 'McpChatStore',
+    script: Now.include('../../script-includes/mcp-chat-store.js'),
+    description: 'Reads and writes the chat, chat message and chat call tables for McpChat and McpChatWorker.',
+    $meta: { useEsLatest: true },
+})
+
+export const McpChatWorker = ScriptInclude({
+    $id: Now.ID['si-mcp-chat-worker'],
+    name: 'McpChatWorker',
+    script: Now.include('../../script-includes/mcp-chat-worker.js'),
+    description: 'Runs one chat turn in the background: the Messages API loop with the MCP tools, audited as the chatting user.',
+    $meta: { useEsLatest: true },
+})
+
+export const McpAnthropicClient = ScriptInclude({
+    $id: Now.ID['si-mcp-anthropic-client'],
+    name: 'McpAnthropicClient',
+    script: Now.include('../../script-includes/mcp-anthropic-client.js'),
+    description: 'Calls the Claude Messages API (RESTMessageV2) with the API key from the chat Connection & Credential alias.',
+    $meta: { useEsLatest: true },
+})

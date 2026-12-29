@@ -8,7 +8,34 @@
  * McpModules (src/script-includes/mcp-modules.js) requires this file by its stored path, which includes the
  * package name and version from package.json: test/bridge.test.ts fails when the two disagree.
  */
-export { parseTarget, profileRefusal } from './config.ts'
+export {
+    billedTokens,
+    contextTokens,
+    buildRequest,
+    chatApiError,
+    DEFAULT_EFFORT,
+    DEFAULT_MAX_TOKENS,
+    DEFAULT_MODEL,
+    EFFORTS,
+    MESSAGES_URL,
+    parseResponse,
+    requestHeaders,
+} from './chat/anthropic.ts'
+export { runTurn, userTurn } from './chat/loop.ts'
+export { apiTools, setupFingerprint, systemPrompt } from './chat/tools.ts'
+export {
+    chatProfileRefusal,
+    chatSetupProblem,
+    messageParts,
+    parseDecision,
+    parseNewChat,
+    parseTitle,
+    parseUserText,
+    preview,
+    targetChoice,
+    titleFrom,
+} from './chat/view.ts'
+export { parseTarget, profileRefusal, resolveTarget } from './config.ts'
 export { serviceNowError } from './errors.ts'
 export { handleRpc, RPC } from './mcp/dispatch.ts'
 export { buildServer, SERVER_NAME, VERSION } from './mcp/server.ts'

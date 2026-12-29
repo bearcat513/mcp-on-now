@@ -49,9 +49,10 @@ McpHandler.prototype = {
             }
 
             var correlationId = String(gs.generateGUID() || '');
+            var userSysId = String(gs.getUserID() || '');
             var transactions = new McpTransactionLog({
                 correlationId: correlationId,
-                userSysId: String(gs.getUserID() || ''),
+                userSysId: userSysId,
                 targetSysId: target.sysId,
                 targetUrl: target.config.baseUrl,
                 profile: profile,
@@ -72,7 +73,7 @@ McpHandler.prototype = {
                     },
                     // Calls run one at a time, so what the log holds now is this call's traffic.
                     onCall: function (call) {
-                        var auditSysId = audit.write(target.sysId, profile, call, correlationId);
+                        var auditSysId = audit.write(target.sysId, profile, call, correlationId, userSysId);
                         transactions.write(log.drain(), { auditSysId: auditSysId, tool: call.tool });
                     },
                 });
@@ -98,24 +99,11 @@ McpHandler.prototype = {
     /** The target and profile the path names: { target, profile }, or the refusal: { status, message }. */
     _resolve: function (request) {
         var pathParams = request.pathParams || {};
-        var targetName = String(pathParams.target || '').toLowerCase();
-        var profile = String(pathParams.profile || '').toLowerCase();
-        var notFound = { status: 404, message: 'No MCP endpoint at /' + targetName + '/' + profile };
-        if (!this.m.isProfileName(profile)) return notFound;
-        var row = new McpTargetConfig().load(targetName);
-        if (!row) return notFound;
-        var target;
-        try {
-            target = this.m.parseTarget(row);
-        } catch (err) {
-            var why = McpHandler.messageOf(err);
-            gs.error('MCP target "' + targetName + '" is misconfigured: ' + why);
-            return { status: 500, message: 'Target "' + targetName + '" is misconfigured: ' + why + ' Ask an MCP admin to fix the target record.' };
-        }
-        var refusal = this.m.profileRefusal(target, profile);
-        if (refusal) return { status: 403, message: refusal };
-        if (target.profiles.indexOf(profile) < 0) return notFound;
-        return { target: target, profile: profile };
+        var resolved = this.m.resolveTarget(String(pathParams.target || ''), String(pathParams.profile || ''), function (name) {
+            return new McpTargetConfig().load(name);
+        });
+        if (resolved.misconfigured) gs.error('MCP ' + resolved.message);
+        return resolved;
     },
 
     /** The outbound timeout: the property if it's 1–120 s, else the default. */

@@ -4,7 +4,7 @@
 |---|---|
 | **Baseline** | Commit `d121ff4` ("moved server side logic to script includes for easier human readability") |
 | **Date** | 2026-12-28 (progress on the top 5 noted the same day) |
-| **Companion docs** | [`README.md`](./README.md) · [`run-on-servicenow.md`](./run-on-servicenow.md) (design) · [`test_stories.md`](./test_stories.md) |
+| **Companion docs** | [`README.md`](../README.md) · [`run-on-servicenow.md`](./run-on-servicenow.md) (design) · [`test_stories.md`](./test_stories.md) |
 
 Effort is relative: **S** is a contained change, **M** touches several files, **L** needs design work or new tables.
 
