@@ -185,3 +185,173 @@ export function makePolicy(config: PolicyConfig, meta: Pick<Metadata, 'hierarchy
 }
 
 export type Policy = ReturnType<typeof makePolicy>
+
+// ---------------------------------------------------------------------------
+// Flow Designer's own REST calls (docs/flow_designer_rest.md)
+
+/**
+ * Prefixes every Flow Designer call must start with. These aren't Table API calls, so the table policy can't
+ * cover them: each call must match one of a release adapter's fixed path templates under these prefixes.
+ */
+export const FLOW_DESIGNER_PREFIXES = ['/api/now/processflow/', '/api/now/hub/', '/api/sn_flow_designer/'] as const
+
+/**
+ * Flow Designer's GraphQL endpoint. It serves every GraphQL schema on the instance, so a route may use it only as a
+ * `graphql` route: one operation on one field of `global.snFlowDesigner`, whose query the client builds from the route
+ * and a literal made by graphqlLiteral (docs/flow_designer_rest.md §10).
+ */
+export const FLOW_DESIGNER_GRAPHQL_PATH = '/api/now/graphql'
+
+/** A GraphQL route: `<operation> { global { snFlowDesigner { <field>(<arg>: <literal>) <selection> } } }`. */
+export interface FlowDesignerGraphql {
+    operation: 'query' | 'mutation'
+    field: string
+    arg: string
+    /** Fixed selection set, names and braces only, e.g. `{ id actions { inserts { sysId } } }`. */
+    selection: string
+}
+
+/** One allowed call: a method and a path template whose only variables are `{sys_id}` (32 hex characters). */
+export interface FlowDesignerRoute {
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+    path: string
+    graphql?: FlowDesignerGraphql
+}
+
+const TEMPLATE_VAR = /\{sys_id\}/g
+const GRAPHQL_NAME = /^[_A-Za-z][_0-9A-Za-z]*$/
+
+function templatePattern(path: string): RegExp {
+    const literal = path.split('{sys_id}').map((p) => p.replace(/[.*+?^$()|[\]\\]/g, '\\$&'))
+    return new RegExp(`^${literal.join('[0-9a-f]{32}')}$`)
+}
+
+/**
+ * Writes a value as a GraphQL input literal. Strings go through JSON.stringify (a valid GraphQL string, so a value
+ * can't close the literal); keys must be GraphQL names; undefined is left out. Anything else is refused.
+ */
+export function graphqlLiteral(value: unknown): string {
+    if (value === null) return 'null'
+    if (typeof value === 'string') return JSON.stringify(value)
+    if (typeof value === 'boolean') return String(value)
+    if (typeof value === 'number') {
+        if (!Number.isFinite(value)) throw new Error(`GraphQL literal: ${value} is not a finite number`)
+        return String(value)
+    }
+    if (Array.isArray(value)) return `[${value.map(graphqlLiteral).join(', ')}]`
+    if (typeof value === 'object') {
+        const parts: string[] = []
+        for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+            if (v === undefined) continue
+            if (!GRAPHQL_NAME.test(k)) throw new Error(`GraphQL literal: "${k}" is not a GraphQL name`)
+            parts.push(`${k}: ${graphqlLiteral(v)}`)
+        }
+        return `{${parts.join(', ')}}`
+    }
+    throw new Error(`GraphQL literal: can't write a ${typeof value}`)
+}
+
+/** The query a GraphQL route sends for an argument literal. */
+export function graphqlQuery(g: FlowDesignerGraphql, literal: string): string {
+    return `${g.operation} { global { snFlowDesigner { ${g.field}(${g.arg}: ${literal}) ${g.selection} } } }`
+}
+
+/**
+ * True when `text` is one input literal and nothing else: strings closed, brackets balanced, and outside strings only
+ * names, numbers, `: , { } [ ]` and spaces, so it can't end the argument list and add another field or operation.
+ */
+function isOneLiteral(text: string): boolean {
+    const stack: string[] = []
+    let i = 0
+    while (i < text.length) {
+        const c = text[i]!
+        if (c === '"') {
+            i++
+            while (i < text.length && text[i] !== '"') {
+                if (text[i] === '\\') i++
+                else if (text.charCodeAt(i) < 0x20) return false
+                i++
+            }
+            if (i >= text.length) return false
+            i++
+            continue
+        }
+        if (c === '{' || c === '[') stack.push(c === '{' ? '}' : ']')
+        else if (c === '}' || c === ']') {
+            if (stack.pop() !== c) return false
+            if (stack.length === 0 && text.slice(i + 1).trim() !== '') return false
+        } else if (!/[_0-9A-Za-z:,. \-]/.test(c)) return false
+        i++
+    }
+    return stack.length === 0 && /^\s*[{\["0-9a-z-]/.test(text)
+}
+
+function checkGraphqlBody(g: FlowDesignerGraphql, body: unknown): boolean {
+    if (!body || typeof body !== 'object') return false
+    const { query, variables, ...rest } = body as Record<string, unknown>
+    if (Object.keys(rest).length || typeof query !== 'string') return false
+    if (variables !== undefined && (typeof variables !== 'object' || variables === null || Object.keys(variables).length)) return false
+    const head = `${g.operation} { global { snFlowDesigner { ${g.field}(${g.arg}: `
+    const tail = `) ${g.selection} } } }`
+    if (!query.startsWith(head) || !query.endsWith(tail) || query.length < head.length + tail.length) return false
+    return isOneLiteral(query.slice(head.length, query.length - tail.length))
+}
+
+/**
+ * Checks a release adapter's routes once (fixed prefixes, no variables but `{sys_id}`, GraphQL only as a
+ * snFlowDesigner route) and returns a guard that refuses any call that isn't one of them, and every call when flow
+ * authoring is off for the target. The model never supplies a path or a query: adapters build them from their
+ * routes, validated sys_ids and graphqlLiteral.
+ */
+export function makeFlowDesignerGuard(routes: Readonly<Record<string, FlowDesignerRoute>>) {
+    const compiled = Object.entries(routes).map(([name, r]) => {
+        if (r.graphql) {
+            const g = r.graphql
+            if (r.path !== FLOW_DESIGNER_GRAPHQL_PATH || r.method !== 'POST') {
+                throw new Error(`Flow Designer route ${name}: a graphql route is POST ${FLOW_DESIGNER_GRAPHQL_PATH}`)
+            }
+            if (!GRAPHQL_NAME.test(g.field) || !GRAPHQL_NAME.test(g.arg) || !/^\{[_0-9A-Za-z{}\s]*\}$/.test(g.selection)) {
+                throw new Error(`Flow Designer route ${name}: field, arg and selection must be GraphQL names and braces`)
+            }
+            // one selection set: the first brace closes only at the end
+            let depth = 0
+            for (let i = 0; i < g.selection.length; i++) {
+                const c = g.selection[i]
+                depth += c === '{' ? 1 : c === '}' ? -1 : 0
+                if (depth <= 0 && i < g.selection.length - 1) depth = -1
+                if (depth < 0) break
+            }
+            if (depth !== 0) throw new Error(`Flow Designer route ${name}: the selection must be one balanced { ... }`)
+            return { name, method: r.method, re: /^\/api\/now\/graphql$/, graphql: g }
+        }
+        if (!FLOW_DESIGNER_PREFIXES.some((p) => r.path.startsWith(p))) {
+            throw new Error(`Flow Designer route ${name} (${r.path}) is outside ${FLOW_DESIGNER_PREFIXES.join(', ')}`)
+        }
+        if (/[{}]/.test(r.path.replace(TEMPLATE_VAR, '')) || /[?#]/.test(r.path)) {
+            throw new Error(`Flow Designer route ${name} (${r.path}) may only use {sys_id} and no query string`)
+        }
+        return { name, method: r.method, re: templatePattern(r.path), graphql: undefined }
+    })
+    return function assertFlowDesignerCall(config: { allowFlowAuthoring: boolean }, method: string, path: string, body?: unknown) {
+        if (!config.allowFlowAuthoring) {
+            throw inputError('Flow authoring is off for this target. An MCP admin can turn on "Allow flow authoring" on the target record.')
+        }
+        const ok = compiled.some((c) => c.method === method && c.re.test(path) && (!c.graphql || checkGraphqlBody(c.graphql, body)))
+        if (!ok) {
+            const what = path === FLOW_DESIGNER_GRAPHQL_PATH ? `${method} ${path} with this query` : `${method} ${path}`
+            throw inputError(`${what} is not an allowed Flow Designer call.`)
+        }
+    }
+}
+
+/** Fills a route's `{sys_id}` placeholders in order, refusing anything that isn't a sys_id. */
+export function flowDesignerPath(route: FlowDesignerRoute, ...ids: string[]): string {
+    let i = 0
+    const path = route.path.replace(TEMPLATE_VAR, () => {
+        const id = ids[i++]
+        if (!id || !/^[0-9a-f]{32}$/.test(id)) throw inputError(`"${id ?? ''}" is not a sys_id.`)
+        return id
+    })
+    if (i !== ids.length) throw new Error(`${route.path} takes ${i} sys_id(s), got ${ids.length}`)
+    return path
+}

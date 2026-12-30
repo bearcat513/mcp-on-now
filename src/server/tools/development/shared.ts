@@ -94,10 +94,23 @@ export const DEV_SECRET_TABLES = [
     'sys_user_token',
 ] as const
 
+/**
+ * Flow structure records. Writing them directly gives a broken flow: Flow Designer builds a flow's child records,
+ * compressed values and snapshot itself (docs/flow_design.md §1), so flows go through sn_dev_flow_save.
+ */
+export const FLOW_STRUCTURE_TABLE =
+    /^(?:sys_hub_flow(?:_(?!designer_co_template$)[a-z0-9_]+)?|sys_hub_(?:action_instance|sub_flow_instance|trigger_instance|step_instance)[a-z0-9_]*|sys_flow_[a-z0-9_]*trigger)$/
+
 /** Refuses tables whose records aren't application files, and blocked ones. */
 export function assertArtifactTable(ctx: ToolContext, table: string) {
     const blocked = DEV_BLOCKED_TABLES[table]
     if (blocked) throw inputError(`${table} can't be written by this toolkit: ${blocked}`)
+    if (FLOW_STRUCTURE_TABLE.test(table)) {
+        throw inputError(
+            `${table} is part of a Flow Designer flow; writing it directly leaves a broken flow. Use sn_dev_flow_save if it is listed ` +
+                '(flow authoring is on for this target), otherwise give the user the flow design to build in Flow Designer.',
+        )
+    }
     ctx.policy.assertRead(table)
     if ((DEV_ARTIFACT_TABLES as readonly string[]).includes(table)) return
     let chain: string[]

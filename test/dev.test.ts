@@ -1,8 +1,10 @@
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import type { TargetRow } from '../src/server/config.ts'
 import type { ProfileName } from '../src/server/profiles.ts'
 import { PROFILES } from '../src/server/profiles.ts'
 import { checkBase64 } from '../src/server/tools/development/artifacts.ts'
+import { registerFlowAdapter, type FlowAdapter } from '../src/server/tools/development/flow-adapters.ts'
+import type { FlowSpec, ResolvedStep } from '../src/server/tools/development/flow-spec.ts'
 import { utf8Length } from '../src/server/tools/development/shared.ts'
 import { formatRunLog, formatTestPlan, formatTestPlanHtml } from '../src/server/tools/development/story.ts'
 import type { Caller } from '../src/server/types.ts'
@@ -222,6 +224,7 @@ const routes = new Proxy(
             const path = key.replace(/^[A-Z]+ /, '')
             if (path in metadataRoutes) return (metadataRoutes as Record<string, Handler>)[path]
             if (path.startsWith('/api/now/attachment')) return attachmentHandler
+            if (path.startsWith('/api/now/processflow/')) return flowDesignerHandler
             return path.startsWith('/api/now/table/') ? tableHandler : undefined
         },
     },
@@ -273,7 +276,14 @@ beforeEach(seed)
 
 describe('registration', () => {
     test('the dev profile registers the whole toolkit when the development group is on', () => {
-        expect(connect().listTools()).toEqual([...PROFILES.dev.tools!].sort())
+        expect(connect({ ...WRITES, allow_flow_authoring: true }).listTools()).toEqual([...PROFILES.dev.tools!].sort())
+    })
+
+    test('the flow tools need "Allow flow authoring" on the target record', () => {
+        expect(connect().listTools().some((t) => t.startsWith('sn_dev_flow_'))).toBe(false)
+        const readOnly = connect({ allow_flow_authoring: true }).listTools().filter((t) => t.startsWith('sn_dev_flow_'))
+        expect(readOnly).toEqual(['sn_dev_flow_actions', 'sn_dev_flow_get'])
+        expect(connect({ ...WRITES, allow_flow_authoring: true }, 'default').listTools().some((t) => t.startsWith('sn_dev_flow_'))).toBe(false)
     })
 
     test('read-only: only the read tools of the toolkit', () => {
@@ -833,5 +843,244 @@ describe('helpers', () => {
         expect(checkBase64('data:image/png;base64,iVBORw0KGgo=')).toEqual({ base64: 'iVBORw0KGgo=', bytes: 8 })
         expect(() => checkBase64('a')).toThrow(/not valid base64/)
         expect(() => checkBase64('ab$c')).toThrow(/not valid base64/)
+    })
+})
+
+// ---------------------------------------------------------------------------
+// Flow authoring. A fake Flow Designer API and a test-only adapter for it: the real adapters are release-specific
+// and are added only after the spike (docs/flow_designer_rest.md §7).
+
+const ACTION_LOOKUP = 'b93f42810b30030085c083eb37673a63'
+const ACTION_LOG = '0e0ae8c2531003003bf1d9109ec587c8'
+
+/** Set to make the fake Flow Designer fail a route, e.g. 'PUT' to fail the save after the create. */
+let fdFail: string | undefined
+
+function seedFlows() {
+    fdFail = undefined
+    db.sys_properties = [{ sys_id: 'p'.repeat(32), name: 'glide.war', value: 'glide-brazil-08-25-2026__patch1-09-21-2026_10-05-2026_1244.zip' }]
+    db.sys_hub_action_type_definition = [
+        { sys_id: ACTION_LOOKUP, name: 'Look Up Record', internal_name: 'look_up_record', sys_scope: 'global', active: 'true', state: 'published', description: 'Look up a record' },
+        { sys_id: ACTION_LOG, name: 'Log', internal_name: 'log', sys_scope: 'global', active: 'true', state: 'published', description: 'Log a message' },
+    ]
+    db.sys_hub_action_input = [
+        { sys_id: 'i1'.padEnd(32, '0'), model: ACTION_LOOKUP, element: 'table', label: 'Table', internal_type: 'table_name', mandatory: 'true', order: '0' },
+        { sys_id: 'i2'.padEnd(32, '0'), model: ACTION_LOOKUP, element: 'conditions', label: 'Conditions', internal_type: 'conditions', mandatory: 'false', order: '1' },
+        { sys_id: 'i3'.padEnd(32, '0'), model: ACTION_LOG, element: 'message', label: 'Message', internal_type: 'string', mandatory: 'true', order: '0' },
+    ]
+    db.sys_hub_action_output = [{ sys_id: 'o1'.padEnd(32, '0'), model: ACTION_LOOKUP, element: 'Record', label: 'Record', internal_type: 'document_id', order: '0' }]
+    db.sys_hub_flow = []
+    db.sys_hub_flow_input = []
+    db.sys_hub_flow_output = []
+    db.sys_update_set!.push({ sys_id: US_GLOBAL.replace(/6/g, '7'), name: 'STRY0010001 - Global - Flows', state: 'in progress', application: 'global', parent: '', is_default: 'false' })
+}
+
+/** The fake Flow Designer API: stores the payload on the sys_hub_flow row and captures it like a real save. */
+const flowDesignerHandler: Handler = (call) => {
+    if (fdFail === call.method) return { status: 500, body: { error: { message: 'Flow Designer failed' } } }
+    const m = /^\/api\/now\/processflow\/flow(?:\/([0-9a-f]{32}))?(\/publish)?$/.exec(call.path)
+    if (!m) return undefined
+    const [, id, publish] = m
+    const scope = db.sys_user_preference!.find((p) => p.name === 'apps.current_app')?.value ?? 'global'
+    if (call.method === 'POST' && !id) {
+        const body = call.body as { name: string }
+        const rec: Rec = { sys_id: String(nextId++).padStart(32, 'c'), name: body.name, type: 'flow', status: 'draft', active: 'false', sys_scope: scope, payload: '{}' }
+        db.sys_hub_flow!.push(rec)
+        capture('sys_hub_flow', rec, 'INSERT_OR_UPDATE')
+        return { status: 201, body: { result: { id: rec.sys_id } } }
+    }
+    const rec = db.sys_hub_flow!.find((r) => r.sys_id === id)
+    if (!rec) return undefined
+    if (call.method === 'GET') return { body: { result: JSON.parse(rec.payload!) } }
+    if (call.method === 'PUT') {
+        rec.payload = JSON.stringify(call.body)
+        capture('sys_hub_flow', rec, 'INSERT_OR_UPDATE')
+        return { body: { result: { id } } }
+    }
+    if (call.method === 'POST' && publish) {
+        Object.assign(rec, { status: 'published', master_snapshot: 'd'.repeat(32), version: '1' }, (call.body as { activate: boolean }).activate ? { active: 'true' } : {})
+        capture('sys_hub_flow', rec, 'INSERT_OR_UPDATE')
+        return { body: { result: { status: 'published', version: '1' } } }
+    }
+    return undefined
+}
+
+/** Serializes resolved steps with component sys_ids, the way a real adapter maps refs to Flow Designer's ids. */
+const toPayloadSteps = (steps: ResolvedStep[]): unknown[] =>
+    steps.map((s) =>
+        s.kind === 'action' || s.kind === 'subflow'
+            ? { id: s.id, kind: s.kind, component: s.component.sys_id, inputs: Object.fromEntries(Object.entries(s.inputs).map(([k, v]) => [k, v.kind === 'literal' ? v.value : v.kind === 'pill' ? v.pill.text : v.text])) }
+            : s.kind === 'if'
+              ? { id: s.id, kind: 'if', condition: s.condition.text, then: toPayloadSteps(s.then), else: toPayloadSteps(s.else) }
+              : s.kind === 'for_each'
+                ? { id: s.id, kind: 'for_each', items: s.items.text, do: toPayloadSteps(s.do) }
+                : { id: s.id, kind: 'end' },
+    )
+
+const fakeAdapter: FlowAdapter = {
+    family: 'brazil',
+    verifiedBuilds: ['test'],
+    routes: {
+        create: { method: 'POST', path: '/api/now/processflow/flow' },
+        load: { method: 'GET', path: '/api/now/processflow/flow/{sys_id}' },
+        save: { method: 'PUT', path: '/api/now/processflow/flow/{sys_id}' },
+        publish: { method: 'POST', path: '/api/now/processflow/flow/{sys_id}/publish' },
+    },
+    triggers: ['record_created', 'record_updated'],
+    load: (fd, id) => fd.call('load', [id]),
+    toSpec(raw, byId) {
+        const p = raw as { spec: FlowSpec; steps: any[] }
+        const back = (steps: any[]): FlowSpec['steps'] =>
+            steps.map((s) =>
+                s.kind === 'action' ? { id: s.id, action: byId('action', s.component).ref, inputs: s.inputs } : s.kind === 'if' ? { id: s.id, if: s.condition, then: back(s.then), else: back(s.else) } : { id: s.id, end: true },
+            )
+        return { ...p.spec, steps: back(p.steps) }
+    },
+    save(fd, flow, existing, progress) {
+        let id = existing
+        if (!id) {
+            id = fd.call<{ id: string }>('create', [], { body: { name: flow.spec.name } }).id
+            progress.created(id)
+            progress.done('create')
+        }
+        const { steps: _s, ...spec } = flow.spec
+        fd.call('save', [id], { body: { spec, steps: toPayloadSteps(flow.steps) } })
+        progress.done('save')
+        return { sys_id: id }
+    },
+    publish(fd, id, { activate }) {
+        const r = fd.call<{ status: 'published'; version: string }>('publish', [id], { body: { activate } })
+        return { status: r.status, version: r.version, errors: [] }
+    },
+}
+
+const FLOWS: Partial<TargetRow> = { ...WRITES, allow_flow_authoring: true }
+const US_FLOWS = US_GLOBAL.replace(/6/g, '7')
+
+const SPEC: FlowSpec = {
+    name: 'Log P1 manager',
+    scope: 'global',
+    trigger: { type: 'record_created', table: 'incident', condition: 'priority=1' },
+    steps: [
+        { id: 's1', action: 'look_up_record', inputs: { table: 'sys_user_group', conditions: 'sys_id={{trigger.current.assignment_group}}' } },
+        { id: 's2', if: '{{s1.record.manager}} is not empty', then: [{ id: 's3', action: 'log', inputs: { message: 'Manager {{s1.Record.manager}}' } }] },
+    ],
+}
+
+const fdCalls = (calls: RecordedCall[]) => calls.filter((c) => c.path.startsWith('/api/now/processflow/')).map((c) => `${c.method} ${c.path}`)
+
+describe('flow authoring: no verified release', () => {
+    beforeEach(seedFlows)
+
+    test('sn_dev_flow_actions works from the Table API and says the release is unverified', () => {
+        const res = connect(FLOWS).call('sn_dev_flow_actions', {})
+        expect(res.isError).toBe(false)
+        expect(res.json.actions.map((a: { ref: string }) => a.ref)).toEqual(['look_up_record', 'log'])
+        expect(res.json.release).toEqual({ family: 'brazil', build: db.sys_properties![0]!.value, flow_designer_calls_verified: false })
+        const detail = connect(FLOWS).call('sn_dev_flow_actions', { names: ['look_up_record', 'nope'] })
+        expect(detail.json.details[0]).toMatchObject({ ref: 'look_up_record', inputs: [{ name: 'table', mandatory: true }, { name: 'conditions' }], outputs: [{ name: 'Record' }] })
+        expect(detail.json.details[1]).toMatchObject({ ref: 'nope', error: expect.stringMatching(/No published/) })
+    })
+
+    test('save, get and publish refuse before any Flow Designer call or context switch', () => {
+        const { call, calls } = connect(FLOWS)
+        const res = call('sn_dev_flow_save', { spec: SPEC })
+        expect(res.isError).toBe(true)
+        expect(res.text).toMatch(/isn't verified on the target's release \(brazil.*Verified releases: none yet/s)
+        expect(call('sn_dev_flow_get', { sys_id: SYS_ID_FLOW }).text).toMatch(/isn't verified/)
+        expect(call('sn_dev_flow_publish', { sys_id: SYS_ID_FLOW, activate: true }).text).toMatch(/isn't verified/)
+        expect(fdCalls(calls)).toEqual([])
+        expect(calls.some((c) => c.method !== 'GET')).toBe(false)
+    })
+})
+
+const SYS_ID_FLOW = 'c'.repeat(32)
+
+describe('flow authoring: verified release (fake adapter)', () => {
+    let unregister: () => void
+    beforeEach(() => {
+        seedFlows()
+        unregister = registerFlowAdapter(fakeAdapter)
+    })
+    afterEach(() => unregister())
+
+    test('save creates a draft in the scope and update set, reads it back and checks capture', () => {
+        const { call, calls, audits } = connect(FLOWS)
+        const res = call('sn_dev_flow_save', { spec: SPEC, update_set_sys_id: US_FLOWS })
+        expect(res.isError).toBe(false)
+        expect(res.json).toMatchObject({
+            name: 'Log P1 manager',
+            action: 'created',
+            status: 'draft',
+            published: false,
+            steps: 3,
+            scope: 'global',
+            update_set: { sys_id: US_FLOWS },
+            captured: { update_set_sys_id: US_FLOWS },
+            warnings: [],
+            flow_designer_calls: ['POST create', 'PUT save'],
+        })
+        const id = res.json.sys_id
+        expect(fdCalls(calls)).toEqual(['POST /api/now/processflow/flow', `PUT /api/now/processflow/flow/${id}`, `GET /api/now/processflow/flow/${id}`])
+        // The pill's output name was normalized to the target's spelling before it was sent.
+        const saved = JSON.parse(db.sys_hub_flow![0]!.payload!)
+        expect(saved.steps[0].component).toBe(ACTION_LOOKUP)
+        expect(saved.steps[1].condition).toBe('{{s1.record.manager}} is not empty')
+        expect(audits.at(-1)!.audit).toMatchObject({ sys_id: id, fields: ['flow_spec', 'steps:3'] })
+    })
+
+    test('a bad spec changes nothing on the target', () => {
+        const { call, calls } = connect(FLOWS)
+        const res = call('sn_dev_flow_save', { spec: { ...SPEC, steps: [{ id: 's1', action: 'log', inputs: { message: '{{s9.x}}' } }] } })
+        expect(res.text).toMatch(/Nothing was saved.*refers to "s9"/s)
+        expect(calls.some((c) => c.method !== 'GET')).toBe(false)
+    })
+
+    test('unsupported trigger types are refused for the release', () => {
+        const res = connect(FLOWS).call('sn_dev_flow_save', { spec: { ...SPEC, trigger: { type: 'daily', time: '08:00:00' } } })
+        expect(res.text).toMatch(/daily trigger isn't supported on brazil yet/)
+    })
+
+    test('a second create with the same name is refused; updating by sys_id replaces the draft', () => {
+        const first = connect(FLOWS).call('sn_dev_flow_save', { spec: SPEC, update_set_sys_id: US_FLOWS }).json
+        const again = connect(FLOWS).call('sn_dev_flow_save', { spec: SPEC })
+        expect(again.text).toMatch(new RegExp(`already exists in global \\(${first.sys_id}, draft\\)`))
+        const edited = { ...SPEC, steps: [SPEC.steps[0]!] }
+        const upd = connect(FLOWS).call('sn_dev_flow_save', { spec: edited, sys_id: first.sys_id })
+        expect(upd.json).toMatchObject({ action: 'updated', steps: 1, sys_id: first.sys_id })
+        expect(db.sys_hub_flow).toHaveLength(1)
+    })
+
+    test('a failure part-way says what completed and which draft to retry with', () => {
+        fdFail = 'PUT'
+        const res = connect(FLOWS).call('sn_dev_flow_save', { spec: SPEC, update_set_sys_id: US_FLOWS })
+        expect(res.isError).toBe(true)
+        const id = db.sys_hub_flow![0]!.sys_id
+        expect(res.text).toMatch(/ServiceNow 500: Flow Designer failed/)
+        expect(res.text).toMatch(/Completed Flow Designer calls: create\./)
+        expect(res.text).toContain(`sn_dev_flow_save again with sys_id=${id}`)
+    })
+
+    test('get returns the flow as a spec', () => {
+        const id = connect(FLOWS).call('sn_dev_flow_save', { spec: SPEC, update_set_sys_id: US_FLOWS }).json.sys_id
+        const res = connect(FLOWS).call('sn_dev_flow_get', { sys_id: id })
+        expect(res.json).toMatchObject({ sys_id: id, status: 'draft', steps: 3, spec: { name: SPEC.name, trigger: SPEC.trigger, steps: [{ id: 's1', action: 'look_up_record' }, { id: 's2' }] } })
+    })
+
+    test('publish activates in the flow\'s scope and reports the version', () => {
+        const id = connect(FLOWS).call('sn_dev_flow_save', { spec: SPEC, update_set_sys_id: US_FLOWS }).json.sys_id
+        const res = connect(FLOWS).call('sn_dev_flow_publish', { sys_id: id, activate: true })
+        expect(res.json).toMatchObject({ status: 'published', active: true, published: true, version: '1', publish: { status: 'published' }, captured: { update_set_sys_id: US_FLOWS }, warnings: [] })
+    })
+
+    test('flows can\'t be written as plain application files', () => {
+        dbObjects.sys_hub_flow = { name: 'sys_hub_flow', label: 'Flow', 'super_class.name': 'sys_metadata' }
+        const res = connect(FLOWS).call('sn_dev_save_artifact', { table: 'sys_hub_flow', values: { name: 'x' }, scope: 'global' })
+        expect(res.text).toMatch(/part of a Flow Designer flow.*sn_dev_flow_save/)
+    })
+
+    test('flow authoring off: the tools are not served, even with a verified adapter', () => {
+        const res = connect({ ...WRITES }).call('sn_dev_flow_save', { spec: SPEC })
+        expect(res.text).toBe('Unknown tool: sn_dev_flow_save')
     })
 })

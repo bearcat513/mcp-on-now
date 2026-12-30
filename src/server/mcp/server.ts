@@ -15,6 +15,7 @@ import { registerAddComment, registerAddWorkNote, registerGetJournal } from '../
 import { KB_TABLE, registerSearchKnowledge } from '../tools/knowledge/knowledge.ts'
 import { registerCreateRecord, registerUpdateRecord } from '../tools/records/records.ts'
 import { registerDevAttachFile, registerDevDeleteArtifact, registerDevMoveUpdates, registerDevSaveArtifact } from '../tools/development/artifacts.ts'
+import { registerDevFlowActions, registerDevFlowGet, registerDevFlowPublish, registerDevFlowSave } from '../tools/development/flow-designer.ts'
 import { STORY_TABLE, UPDATE_SET_TABLE } from '../tools/development/shared.ts'
 import {
     registerDevAttachRunLog,
@@ -113,6 +114,12 @@ export function buildServer(sn: SnClient, targetConfig: ServerConfig, profileNam
                 registerDevAttachRunLog,
                 registerDevCompleteUpdateSet,
             )
+        }
+        // Flow authoring (docs/flow_designer_rest.md): opt in per target. The Flow Designer calls are further
+        // refused on releases without a verified adapter (tools/development/flow-adapters.ts).
+        if (config.allowFlowAuthoring) {
+            tools.push(registerDevFlowActions, registerDevFlowGet)
+            if (writes.has('development')) tools.push(registerDevFlowSave, registerDevFlowPublish)
         }
     }
 

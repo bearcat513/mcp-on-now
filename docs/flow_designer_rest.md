@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposal, not built. Spike first ([§7](#7-spike-plan)); if it fails, use the [compiler approach](./flow_design.md) |
+| **Status** | Built except the release adapter ([§9](#9-build-status)). Capture 1 analysed ([§10](#10-spike-results-capture-1-dev295575-brazil-patch-1-2026-12-29)): edits go through GraphQL; a second capture is needed. The Flow Designer calls stay refused on every target until the spike ([§7](#7-spike-plan)) passes and adds its adapter; if it fails, use the [compiler approach](./flow_design.md) |
 | **Date** | 2026-12-29 |
 | **Companion docs** | [`flow_design.md`](./flow_design.md) (compiler approach) · [`README.md`](../README.md) · [`run-on-servicenow.md`](./run-on-servicenow.md) |
 
@@ -130,3 +130,95 @@ can't obtain safely, stop and use the [compiler approach](./flow_design.md).
   reports exactly which calls succeeded, and a retry with the same spec updates that draft rather than creating a
   second one.
 - **Drafts are not running code.** Nothing runs until `sn_dev_flow_publish`, which needs the user's yes.
+
+## 9. Build status
+
+Built (2026-12-29), and tested with `bun test` against the mock instance and a test-only fake Flow Designer:
+
+| Piece | Where |
+|---|---|
+| Target flag **Allow flow authoring** (`allow_flow_authoring`, default off), on the target form | `src/fluent/tables/target.now.ts`, `McpTargetConfig`, `config.ts` (`allowFlowAuthoring`) |
+| The four tools, served by the `dev` profile only when the flag is on (`sn_dev_flow_save` and `sn_dev_flow_publish` also need `development` write tools) | `src/server/tools/development/flow-designer.ts`, `mcp/server.ts`, `profiles.ts` |
+| Flow spec: schema, data pill and condition parsing, and a checker that reports every problem before anything changes | `flow-spec.ts` |
+| Action and subflow catalog through the Table API (works without an adapter) | `flow-catalog.ts` |
+| Path allowlist: fixed route templates under `/api/now/processflow/`, `/api/now/hub/` or `/api/sn_flow_designer/`, plus `snFlowDesigner` GraphQL routes (§10), `{sys_id}` the only variable, all refused while the flag is off | `policy.ts` (`makeFlowDesignerGuard`, `flowDesignerPath`) |
+| Release pinning: family from `glide.war` (else `glide.buildtag`, `glide.buildname`), cached per request; unverified families refused before any Flow Designer call | `flow-adapters.ts`, `metadata.ts` (`buildInfo`) |
+| Adapter contract (`load`, `toSpec`, `save`, `publish`, routes, supported triggers) and the registry | `flow-adapters.ts` |
+| `sn_dev_save_artifact` / `sn_dev_delete_artifact` refuse flow structure tables (`sys_hub_flow*`, `sys_hub_*_instance*`, `sys_flow_*trigger`) | `shared.ts` (`FLOW_STRUCTURE_TABLE`) |
+
+What the target showed (workpactd05, Brazil patch 1, read-only):
+
+- `processflow` is **not** a Scripted REST API (nothing in `sys_ws_definition`), so its paths and payloads can only come
+  from the HAR in step 1 of the spike.
+- `internal_name` of action types is unique per scope, not globally (`create_record` exists in `global` and
+  `sn_oracle_ns_spk`), so specs name actions as `<scope>.<internal_name>`, bare for global.
+- Action inputs and outputs are in `sys_hub_action_input` / `_output` with `model` = the action. Output names keep their
+  case (`Record`, `Table`, `status`): the checker matches pills case-insensitively and sends the target's spelling.
+- `glide.buildname` isn't readable through the Table API there; `glide.war` is.
+
+**Not built: the adapter.** The registry in `flow-adapters.ts` is empty, so `sn_dev_flow_get`, `sn_dev_flow_save` and
+`sn_dev_flow_publish` refuse every target with "re-run the spike for <release>". `sn_dev_flow_actions` works now. After
+the spike passes on a family: implement `FlowAdapter` in `src/server/tools/development/flow-adapters/<family>.ts` from the
+HAR (routes, spec ↔ payload translation, the trigger types it supports, trigger outputs if they differ from
+`DEFAULT_TRIGGER_OUTPUTS`), add it to `ADAPTERS`, and replay the fake-adapter tests in `test/dev.test.ts` against it.
+Add `sn_dev_flow_publish_status` only if the spike shows publishing is asynchronous; until then a `pending` publish
+result points the model at `sn_dev_flow_get`.
+
+Target records that turn the flag on need `sys_properties` and the `sys_hub_*` catalog tables (`FLOW_READ_TABLES` in
+`flow-catalog.ts`) in Allowed tables when the list is explicit.
+
+## 10. Spike results: capture 1 (dev295575, Brazil patch 1, 2026-12-29)
+
+Flow built by hand in Flow Designer, in Global: trigger **Created** on Incident (no condition) → **Log**
+"MCP-ON-NOW-TEST" → Save → Test → Publish; then a second **Log** "another one" → Publish. The HAR was exported
+sanitized: no cookies, but it still holds the session's `X-UserToken`.
+
+**What Flow Designer calls.** Edits don't go through `processflow` alone. Each change is a GraphQL mutation on
+`/api/now/graphql`, `global.snFlowDesigner.flow(flowPatch: {...})`, which writes the trigger/step at once and returns
+the sys_ids it inserted or updated. `processflow` creates, saves and publishes the flow as a whole:
+
+| Step | Call | Body |
+|---|---|---|
+| Create draft | `POST /api/now/processflow/flow?param_only_properties=true` | flow properties (name, description, scope, runAs, `status: draft`); returns the model with `id`, `internalName` |
+| Trigger definitions | `GET /api/now/hub/triggerpicker/basic`, `GET /api/now/hub/triggerpicker/{id}` | the UI builds the insert from the definition's inputs/outputs |
+| Add trigger | GraphQL `flowPatch: {flowId, triggerInstances: {insert: [...]}}` | `type: record_create`, `triggerDefinitionId`, every input and output with a `parameter` copy of its definition |
+| Set table / condition | GraphQL `flowPatch: {flowId, triggerInstances: {update: [{id, inputs}]}}` | `table` value + display value; `condition` sent as display value only, `^EQ` when empty |
+| Action definition | `GET /api/now/processflow/action/action_types/{id}` | inputs/outputs with full parameter metadata |
+| Add step | GraphQL `flowPatch: {flowId, actions: {insert: [...]}}` | `actionTypeSysId`, `order` (string), client `uiUniqueIdentifier` (UUID), `parentUiId`, inputs with values and `parameter` |
+| Set inputs | GraphQL `flowPatch: {flowId, actions: {update: [{uiUniqueIdentifier, type: action, inputs}]}}` | `{name, value: {schemaless: false, schemalessValue: '', value}}` |
+| Version history | `POST /api/now/processflow/versioning/create_version` | `{item_sys_id, type: Autosave \| Save \| Activate/Publish}` after every change, save and publish |
+| Save | `PUT /api/now/processflow/flow` | the whole flow model (~27 KB for two steps) |
+| Test | `POST /api/now/processflow/flow/{id}/test` | `{flow: <model>, outputMap: {current, table_name}}`; returns a context id. Not needed by the tools |
+| Publish | `POST /api/now/processflow/flow/{id}/snapshot` | the whole flow model; response has `status: published`, `active: true`, `masterSnapshotId` |
+
+All `processflow`/`hub` calls carry `?sysparm_transaction_scope=<scope>`. Every call needs `X-UserToken`, which the
+agent account's basic-auth calls don't have: step 2 must confirm basic auth works without it. The second publish went
+straight from GraphQL edits to `snapshot` with no `PUT`, and its response kept the first `masterSnapshotId`, so check
+on the instance whether a second snapshot was made.
+
+**Consequences for the build** (done on branch `flow-designer`):
+
+- `/api/now/graphql` serves every GraphQL schema on the instance, so it is not a prefix in the allowlist. A route may
+  use it only as a `graphql` route: one operation on one `snFlowDesigner` field with a fixed selection. The client
+  builds the query from the route and a literal written by `graphqlLiteral` (strings JSON-escaped, keys checked); the
+  guard re-checks the body is exactly that shape with one literal argument (`policy.ts`). `/api/now/hub/` is added as
+  a prefix for the pickers.
+- `flow-adapters/brazil.ts`: the routes and request builders this capture verified. Each builder reproduces the
+  captured argument exactly (checked against the HAR: trigger insert/update, action insert/update, create body). It
+  is **not registered**: there is no load call, data pill, flow logic or subflow in the capture, and save/publish
+  send the whole model, which needs load.
+
+**Capture 2 (needed before the adapter).** On dev295575, Global, a new update set, DevTools Network with Preserve log:
+
+1. Open an existing flow **in a new tab** (the load call), then close it.
+2. New flow: trigger **Updated** on Incident with condition *Priority is 1 - Critical*.
+3. **Look Up Record** on `sys_user` with condition *Sys ID is* → drag the trigger's *Caller* pill (data pill as input).
+4. **If** *Record Active is true* (pill in a flow-logic condition) → inside it **Log** with a message mixing text and a
+   pill; **Else** → **Log** "inactive".
+5. **For Each** over a **Look Up Records** result with a **Log** inside (loop item pill).
+6. Add a **subflow** step if any published subflow exists.
+7. Delete one step, change one input, Save, Publish, then reopen the flow in a new tab.
+8. Repeat 2–3 in a **scoped** app (to see how `scope` is sent for non-global flows).
+
+Then spike step 2: replay create → trigger insert → action insert → save → publish with the agent account's basic
+auth (no session, no `X-UserToken`), and check `sys_update_xml` captured the `sys_hub_*` records in the update set.

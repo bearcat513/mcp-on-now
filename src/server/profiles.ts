@@ -12,8 +12,11 @@ import type { WriteToolGroup } from './config.ts'
 import { parseFieldRules, tablePatterns, type FieldRule, type TablePatterns } from './patterns.ts'
 import { DEV_SECRET_TABLES } from './tools/development/shared.ts'
 
-/** Keep each profile below this so the model chooses tools reliably. Enforced by a test. */
-export const MAX_TOOLS_PER_PROFILE = 21
+/**
+ * Keep each profile below this so the model chooses tools reliably. Enforced by a test. The dev profile reaches it
+ * only on targets with flow authoring on (its four sn_dev_flow_* tools); otherwise it serves 21.
+ */
+export const MAX_TOOLS_PER_PROFILE = 25
 
 /** The profile with every tool the target's config allows. */
 export const DEFAULT_PROFILE = 'default'
@@ -168,6 +171,11 @@ ${COMMON_TIPS}`,
             'sn_dev_record_test_steps',
             'sn_dev_attach_run_log',
             'sn_dev_complete_update_set',
+            // Only on targets with "Allow flow authoring" on.
+            'sn_dev_flow_actions',
+            'sn_dev_flow_get',
+            'sn_dev_flow_save',
+            'sn_dev_flow_publish',
         ],
         // Development needs to read any configuration (themes, portals, widgets, catalog, ...), so no profile allowlist:
         // the target's allowed tables still apply. Tables holding secrets are denied.
@@ -195,6 +203,10 @@ Workflow for "build STRY…":
    scoped APIs, no hard-coded sys_ids, no changes to other applications' files unless the story requires it. ACLs can't be
    written over REST: give the user the ACL definition. Mark each scrum task work_in_progress when starting and complete (with
    a work note naming the files) when done. Write every work note as short '- ' bullet points, one fact each, not paragraphs.
+   Flows: never write sys_hub_* records with sn_dev_save_artifact. If the sn_dev_flow_* tools are listed: sn_dev_flow_actions
+   for what exists, then a flow spec to sn_dev_flow_save (a draft), then show the user and sn_dev_flow_publish only after their
+   yes. To change a flow: sn_dev_flow_get, edit the spec, sn_dev_flow_save with its sys_id. If they refuse the target's
+   release, or aren't listed, give the user the flow design to build in Flow Designer.
 5. Verify: sn_dev_review_update_set for the story; fix findings (wrong scope, collisions, empty sets).
 6. Test: sn_dev_record_test_steps with precise manual steps covering every acceptance criterion, negative cases and roles.
 7. Hand over: summarize what was built, the update sets and the test plan. Attach a log of everything done in the run

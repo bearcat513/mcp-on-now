@@ -54,6 +54,8 @@ export const x_1040823_mcp_now_target = Table({
         profiles: StringColumn({ label: 'Profiles served (empty = all)', maxLength: 200 }),
         read_only: BooleanColumn({ label: 'Read only', default: true }),
         write_tools: StringColumn({ label: 'Write tools (generic, comments, approvals, development)', maxLength: 200 }),
+        // The sn_dev_flow_* tools use Flow Designer's internal REST calls (docs/flow_designer_rest.md): opt in per target.
+        allow_flow_authoring: BooleanColumn({ label: 'Allow flow authoring (dev profile)', default: false }),
         allowed_tables: StringColumn({ label: 'Allowed tables (empty = all)', maxLength: 4000 }),
         denied_tables: StringColumn({ label: 'Denied tables', maxLength: 4000 }),
         writable_tables: StringColumn({ label: 'Writable tables', maxLength: 4000 }),

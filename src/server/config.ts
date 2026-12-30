@@ -22,6 +22,11 @@ export interface ServerConfig {
     deniedFields: readonly FieldRule[]
     /** Write tool groups to register; always empty when readOnly. */
     writeTools: ReadonlySet<WriteToolGroup>
+    /**
+     * Flow authoring through Flow Designer's own (internal) REST calls: the sn_dev_flow_* tools in the dev profile.
+     * Off by default; see docs/flow_designer_rest.md.
+     */
+    allowFlowAuthoring: boolean
 }
 
 /** The target record's fields, as read from the instance. */
@@ -42,6 +47,8 @@ export interface TargetRow {
     writable_tables: string
     write_tools: string
     read_only: boolean
+    /** Serve the sn_dev_flow_* tools (Flow Designer's internal REST calls) in the dev profile. */
+    allow_flow_authoring?: boolean
 }
 
 export type TargetAuth = { type: 'basic' | 'oauth2'; profileSysId: string }
@@ -137,6 +144,7 @@ export function parseTarget(row: TargetRow): Target {
             writableTables: parseTablePatterns('Writable tables', row.writable_tables),
             deniedFields: parseFieldRules('Denied fields', row.denied_fields),
             writeTools: readOnly ? new Set() : writeTools,
+            allowFlowAuthoring: row.allow_flow_authoring === true,
         },
     }
 }

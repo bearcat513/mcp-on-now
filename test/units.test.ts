@@ -118,7 +118,13 @@ describe('interpretResponse', () => {
 
 describe('profiles', () => {
     /** Every write group on and every table readable and writable: the most tools each profile can ever have. */
-    const everything = parseTarget({ ...baseRow, read_only: false, write_tools: 'generic,comments,approvals,development', writable_tables: '*' }).config
+    const everything = parseTarget({
+        ...baseRow,
+        read_only: false,
+        write_tools: 'generic,comments,approvals,development',
+        writable_tables: '*',
+        allow_flow_authoring: true,
+    }).config
     const allTools = new Set(PROFILE_NAMES.flatMap((p) => toolNames(everything, p)))
 
     test.each(PROFILE_NAMES)(`%s has at most ${MAX_TOOLS_PER_PROFILE} tools with everything enabled`, (name) => {

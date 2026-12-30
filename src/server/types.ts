@@ -20,7 +20,7 @@ export interface StagedFile {
 export type Upload = { contentType: string } & ({ text: string } | { base64: string } | { staged: StagedFile })
 
 export interface RequestOptions {
-    method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
     params?: Params
     /** Sent as JSON. */
     body?: unknown

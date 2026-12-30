@@ -376,6 +376,22 @@ declare global {
                         table: 'sys_module'
                         id: '344d426c87eb4c1491645a75158772a9'
                     }
+                    'src_server_tools_development_flow-adapters_ts': {
+                        table: 'sys_module'
+                        id: 'd85555b5d7654db69c649500d9eb1778'
+                    }
+                    'src_server_tools_development_flow-catalog_ts': {
+                        table: 'sys_module'
+                        id: 'c018c2631b4944a89438edcc60be7398'
+                    }
+                    'src_server_tools_development_flow-designer_ts': {
+                        table: 'sys_module'
+                        id: 'e74e0c2a7e784b478e1bb1ffa36fcdf2'
+                    }
+                    'src_server_tools_development_flow-spec_ts': {
+                        table: 'sys_module'
+                        id: '9c4b93bc2c8841da8edb1beee1a5ec6d'
+                    }
                     src_server_tools_development_shared_ts: {
                         table: 'sys_module'
                         id: '0e4ce0a135c748fa9b916e36fd1555ac'
@@ -617,6 +633,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '10a987d782ed4b82b146e9f9b8c5afbd'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'writable_tables'
+                            position: '20'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '110771ba997245b589d25ff9d25c803b'
                         key: {
@@ -735,6 +773,28 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_chat'
                             element: 'last_correlation_id'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '18fd2373e2c24c0d8c0acf57ebb7260d'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'allowed_tables'
+                            position: '18'
                         }
                     },
                     {
@@ -928,6 +988,28 @@ declare global {
                         key: {
                             name: 'x_1040823_mcp_now_transaction'
                             element: 'response_bytes'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '2a7f1e49ffdf4e848903ca2e158ed07f'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'denied_fields'
+                            position: '21'
                         }
                     },
                     {
@@ -1532,6 +1614,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '5846d54345264424a098011acb1e8146'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -1549,6 +1632,15 @@ declare global {
                             }
                             element: 'denied_fields'
                             position: '20'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '59364e70f4b3410a962b0bc718d5723b'
+                        key: {
+                            name: 'x_1040823_mcp_now_target'
+                            element: 'allow_flow_authoring'
+                            language: 'en'
                         }
                     },
                     {
@@ -1699,6 +1791,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '6846fb975ba540e7a0137f23e172ce04'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'allow_flow_authoring'
+                            position: '17'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '6875791209c146b8966955796e92bf64'
                         key: {
@@ -1834,6 +1948,14 @@ declare global {
                             value: 'cancelled'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '73ef743c9e9d4a639768ff7ba4866096'
+                        key: {
+                            name: 'x_1040823_mcp_now_target'
+                            element: 'allow_flow_authoring'
                         }
                     },
                     {
@@ -2227,6 +2349,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '98a21b4d89254d80aa90c7b1dd7b3192'
+                        key: {
+                            sys_ui_section: {
+                                id: '2d60ff257a6b447fbb327c5256e5abe6'
+                                key: {
+                                    name: 'x_1040823_mcp_now_target'
+                                    caption: 'MCP Target'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'denied_tables'
+                            position: '19'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '98b522a3bc124273913e0d4a6cfd50ca'
                         key: {
@@ -2524,6 +2668,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'b03e866a8f034a35b144573d5b872e61'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -3029,6 +3174,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'cd7314a42a0a4c1782c0bae4743c74a5'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'
@@ -3685,6 +3831,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'fe943110c8314e8281b349d7347f3d51'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '2d60ff257a6b447fbb327c5256e5abe6'

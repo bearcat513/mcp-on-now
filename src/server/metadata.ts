@@ -129,7 +129,24 @@ export function makeMetadata(sn: SnClient, cache: RequestCache = new Map()) {
             return tables
         })
 
-    return { hierarchy, fields, userLanguage, tablesForPrefix }
+    /**
+     * The target's build properties (glide.war, glide.buildtag, glide.buildname; whichever the agent account can
+     * read), for release pinning. Empty values when none can be read.
+     */
+    const buildInfo = (): Record<string, string> =>
+        memo(cache, 'build', () => {
+            const names = ['glide.war', 'glide.buildtag', 'glide.buildname']
+            const out: Record<string, string> = Object.fromEntries(names.map((n) => [n, '']))
+            try {
+                const rows = sn<Array<{ name?: string; value?: string }>>('/api/now/table/sys_properties', {
+                    params: { sysparm_query: `nameIN${names.join(',')}`, sysparm_fields: 'name,value', sysparm_limit: names.length },
+                })
+                for (const r of rows) if (r.name && r.name in out) out[r.name] = String(r.value ?? '')
+            } catch {}
+            return out
+        })
+
+    return { hierarchy, fields, userLanguage, tablesForPrefix, buildInfo }
 }
 
 export type Metadata = ReturnType<typeof makeMetadata>

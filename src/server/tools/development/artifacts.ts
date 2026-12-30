@@ -46,7 +46,7 @@ const IMAGE_FIELD_TYPES = new Set(['user_image'])
 // Shared steps: scope and update set, ownership, capture
 
 /** Makes `scope` and an in-progress, non-Default update set in it current. */
-function prepareWork(ctx: ToolContext, scope: string, updateSetId: string | undefined): { target: Scope; us: UpdateSet; switched: boolean } {
+export function prepareWork(ctx: ToolContext, scope: string, updateSetId: string | undefined): { target: Scope; us: UpdateSet; switched: boolean } {
     ctx.policy.assertRead(UPDATE_SET_TABLE)
     const target = resolveScope(ctx, scope)
     let us = updateSetId ? getUpdateSet(ctx, updateSetId) : undefined
@@ -64,7 +64,7 @@ function prepareWork(ctx: ToolContext, scope: string, updateSetId: string | unde
 }
 
 /** An existing record must already belong to the target scope; returns its name. */
-function assertInScope(ctx: ToolContext, table: string, id: string, target: Scope): string {
+export function assertInScope(ctx: ToolContext, table: string, id: string, target: Scope): string {
     const [existing] = ctx.sn<Row[]>(`/api/now/table/${table}`, {
         params: { sysparm_query: `sys_id=${id}`, sysparm_fields: 'sys_id,sys_scope,sys_name', sysparm_display_value: 'all', sysparm_limit: 1 },
     })
@@ -92,7 +92,7 @@ function captureOf(ctx: ToolContext, id: string): Row | undefined {
 }
 
 /** Checks that the change to `id` was captured in `us`; returns what was found and adds warnings. */
-function verifyCapture(ctx: ToolContext, id: string, us: UpdateSet, warnings: string[], action?: string) {
+export function verifyCapture(ctx: ToolContext, id: string, us: UpdateSet, warnings: string[], action?: string) {
     if (!ctx.policy.canRead(UPDATE_XML_TABLE) || !id) return null
     let xml: Row | undefined
     try {
@@ -112,7 +112,7 @@ function verifyCapture(ctx: ToolContext, id: string, us: UpdateSet, warnings: st
     return captured
 }
 
-const workResult = (target: Scope, us: UpdateSet, switched: boolean) => ({
+export const workResult = (target: Scope, us: UpdateSet, switched: boolean) => ({
     scope: target.scope,
     update_set: { sys_id: us.sys_id, name: us.name },
     context_switched: switched,

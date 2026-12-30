@@ -22,7 +22,7 @@ Target instance: Table API, Stats API, Knowledge API
 | Script Includes: the instance-facing logic, readable in **System Definition → Script Includes**: `McpHandler` (the request), `McpTargetConfig` (target record), `McpTargetClient` (RESTMessageV2), `McpStaging`, `McpAuditLog`, `McpTransactionLog`, and `McpModules`, which loads the server modules | `src/script-includes/`, `src/fluent/script-includes/mcp.now.ts` |
 | JSON-RPC: `initialize`, `ping`, `tools/list`, `tools/call`, notifications, batches | `src/server/mcp/dispatch.ts` |
 | Tools: find/describe table, choices, query, get record, aggregate, whoami, journal, knowledge, approvals, create/update record, comments/work notes | `src/server/tools/` |
-| Development toolkit: the 15 `sn_dev_*` tools (stories, scrum tasks, update sets, scope switching, any application file, attachments, test steps, run logs) | `src/server/tools/development/` |
+| Development toolkit: the 15 `sn_dev_*` tools (stories, scrum tasks, update sets, scope switching, any application file, attachments, test steps, run logs), plus 4 opt-in `sn_dev_flow_*` tools for Flow Designer flows | `src/server/tools/development/` |
 | Profiles: `default`, `itsm`, `esc`, `csm`, `cmdb`, `dev` (the only one serving the development toolkit) | `src/server/profiles.ts` |
 | Policy: table allow/deny lists, dot-walk checks, denied fields, `javascript:` allowlist | `src/server/policy.ts` |
 | Target config, one record per target instance | `x_1040823_mcp_now_target`, `src/server/config.ts` |
@@ -68,7 +68,7 @@ Target instance: Table API, Stats API, Knowledge API
 ## Develop
 
 ```sh
-bun test            # 221 tests: tools and the dev toolkit (ported from servicenow-mcp), dispatch, the handler and target client Script Includes, outbound encoding, transaction log, config, validator, profiles, and the chat (loop, Script Includes against an in-memory instance, page components)
+bun test            # 254 tests: tools and the dev toolkit (ported from servicenow-mcp), dispatch, the handler and target client Script Includes, outbound encoding, transaction log, config, validator, profiles, and the chat (loop, Script Includes against an in-memory instance, page components)
 npm run typecheck   # server modules and the chat page
 npm run build       # now-sdk build
 npm run deploy      # now-sdk install (default auth alias)
@@ -128,6 +128,12 @@ With an explicit Allowed tables list, include at least `rm_story, rm_scrum_task,
 sys_scope, sys_user_preference, sys_user, sys_choice, sys_journal_field, sys_attachment` plus the application file
 tables to build in. The agent account on the target needs `admin` (or delegated developer rights on each scope), write
 on `rm_scrum_task`, rights to create and complete update sets, and write on its own `sys_user_preference` records.
+
+**Flow authoring** (`sn_dev_flow_actions`, `_get`, `_save`, `_publish`): off unless **Allow flow authoring** is checked on
+the target record. The tools use Flow Designer's internal REST calls and refuse any release without a verified adapter;
+none is verified yet, so only `sn_dev_flow_actions` works today. With an explicit Allowed tables list, also include
+`sys_properties, sys_hub_action_type_definition, sys_hub_action_input, sys_hub_action_output, sys_hub_flow,
+sys_hub_flow_input, sys_hub_flow_output`. See [flow_designer_rest.md §9](docs/flow_designer_rest.md#9-build-status).
 
 Connect at `…/mcp/<target>/dev`.
 

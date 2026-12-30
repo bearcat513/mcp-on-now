@@ -38,6 +38,7 @@ McpTargetConfig.prototype = {
             return value === null || value === undefined ? '' : String(value);
         };
         var readOnly = v('read_only');
+        var flows = v('allow_flow_authoring');
         return {
             sys_id: String(gr.getUniqueValue()),
             name: v('name'),
@@ -55,6 +56,8 @@ McpTargetConfig.prototype = {
             write_tools: v('write_tools'),
             // Read-only unless explicitly switched off.
             read_only: !(readOnly === '0' || readOnly === 'false'),
+            // Off unless explicitly switched on.
+            allow_flow_authoring: flows === '1' || flows === 'true',
         };
     },
 

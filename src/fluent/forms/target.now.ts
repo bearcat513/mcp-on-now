@@ -36,6 +36,7 @@ export const x_1040823_mcp_now_target_form = Form({
                     elements: [
                         { field: 'profiles', type: 'table_field' },
                         { field: 'write_tools', type: 'table_field' },
+                        { field: 'allow_flow_authoring', type: 'table_field' },
                     ],
                 },
                 {
